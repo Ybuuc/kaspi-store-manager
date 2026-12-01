@@ -1,0 +1,302 @@
+[
+  {
+    "number": 64,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "comments": [
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64#issuecomment-6832514709",
+            "body": "**12.11.2026 — подтверждённый частичный результат (#64):** [GitHub Actions Live QA #43280650094](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43280650094) — Flask и Uptime Kuma v2 запущены в Docker; монитор `http://app:5000/login` через браузер зафиксировал **UP → DOWN → UP** на контролируемой остановке и восстановлении приложения. [Артефакт: JSON и 3 скриншота Kuma](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43280650094/artifacts/13973270776) (retention 14 дней); [журнал проверок в ветке PR #68](https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/docs/qa/lz11/verification.md). **Issue оставляем открытым:** этот стенд одноразовый, интервал мониторинга 20 с для CI; ещё нужны постоянный демо-стенд, 60-секундный интервал, alert-канал, подтверждение доставки уведомления и runbook на целевой машине.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6832514709,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<p dir=\"auto\"><strong>12.11.2026 — подтверждённый частичный результат (<a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6355738763\" data-permission-text=\"Title is private\" data-url=\"https://github.com/Ybuuc/kaspi-store-manager/issues/64\" data-hovercard-type=\"issue\" data-hovercard-url=\"/Ybuuc/kaspi-store-manager/issues/64/hovercard\" href=\"https://github.com/Ybuuc/kaspi-store-manager/issues/64\">#64</a>):</strong> <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43280650094\">GitHub Actions Live QA #43280650094</a> — Flask и Uptime Kuma v2 запущены в Docker; монитор <code class=\"notranslate\">http://app:5000/login</code> через браузер зафиксировал <strong>UP → DOWN → UP</strong> на контролируемой остановке и восстановлении приложения. <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43280650094/artifacts/13973270776\">Артефакт: JSON и 3 скриншота Kuma</a> (retention 14 дней); <a href=\"https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/docs/qa/lz11/verification.md\">журнал проверок в ветке PR #68</a>. <strong>Issue оставляем открытым:</strong> этот стенд одноразовый, интервал мониторинга 20 с для CI; ещё нужны постоянный демо-стенд, 60-секундный интервал, alert-канал, подтверждение доставки уведомления и runbook на целевой машине.</p>"
+          },
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64#issuecomment-6834208155",
+            "body": "**Подтверждённая тренировка Kuma + доставка уведомлений — 12.11.2026 (UTC).** [Успешный GitHub Actions #43293030085](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43293030085): два Docker-контейнера Flask и Uptime Kuma v2, HTTP monitor `http://app:5000/login` с **интервалом 60 секунд**, намеренная остановка и перезапуск app. В браузере наблюдались **UP → DOWN → UP**; Kuma доставил HTTP webhook для **DOWN и UP** в отдельный внутренний receiver `alert-sink` без наружного порта. Протокол `uptime-kuma-drill.json`, `kuma-webhook-events.json` и скриншоты доступны в [архиве evidence #13977488012](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43293030085/artifacts/13977488012). Секреты и реальные данные в GitHub не помещены. Runbook и Compose сохранены в PR #68. **Issue пока открыт** для развёртывания на постоянном демо-компьютере и настройки настоящего канала получателя; одноразовый CI-алерт нельзя считать постоянным on-call мониторингом.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6834208155,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<p dir=\"auto\"><strong>Подтверждённая тренировка Kuma + доставка уведомлений — 12.11.2026 (UTC).</strong> <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43293030085\">Успешный GitHub Actions #43293030085</a>: два Docker-контейнера Flask и Uptime Kuma v2, HTTP monitor <code class=\"notranslate\">http://app:5000/login</code> с <strong>интервалом 60 секунд</strong>, намеренная остановка и перезапуск app. В браузере наблюдались <strong>UP → DOWN → UP</strong>; Kuma доставил HTTP webhook для <strong>DOWN и UP</strong> в отдельный внутренний receiver <code class=\"notranslate\">alert-sink</code> без наружного порта. Протокол <code class=\"notranslate\">uptime-kuma-drill.json</code>, <code class=\"notranslate\">kuma-webhook-events.json</code> и скриншоты доступны в <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43293030085/artifacts/13977488012\">архиве evidence #13977488012</a>. Секреты и реальные данные в GitHub не помещены. Runbook и Compose сохранены в PR <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6355843183\" data-permission-text=\"Title is private\" data-url=\"https://github.com/Ybuuc/kaspi-store-manager/issues/68\" data-hovercard-type=\"pull_request\" data-hovercard-url=\"/Ybuuc/kaspi-store-manager/pull/68/hovercard\" href=\"https://github.com/Ybuuc/kaspi-store-manager/pull/68\">#68</a>. <strong>Issue пока открыт</strong> для развёртывания на постоянном демо-компьютере и настройки настоящего канала получателя; одноразовый CI-алерт нельзя считать постоянным on-call мониторингом.</p>"
+          },
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64#issuecomment-6834535176",
+            "body": "**Готов сценарий запуска на Windows:** [Start-LZ11.ps1 и START_LZ11.cmd](https://github.com/Ybuuc/kaspi-store-manager/tree/lz11-qa-uat-postmortem/ops/lz11/windows) запускают Flask, Kuma и фоновые копии; `-InstallAutoStart` создаёт ярлык текущего пользователя в Startup (нужно один раз запустить на ПК). [Инструкция](https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/ops/lz11/windows/README.md). Статическая проверка Windows GitHub runner [PASS #43296174735](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43296174735). Отдельная CI-тренировка 60 с с подтверждённым webhook была [PASS #43293030085](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43293030085). **Открыто до запуска Docker Desktop на пользовательском ПК и настройки настоящего канала алертов**; подготовка скрипта не означает установку.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6834535176,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<p dir=\"auto\"><strong>Готов сценарий запуска на Windows:</strong> <a href=\"https://github.com/Ybuuc/kaspi-store-manager/tree/lz11-qa-uat-postmortem/ops/lz11/windows\">Start-LZ11.ps1 и START_LZ11.cmd</a> запускают Flask, Kuma и фоновые копии; <code class=\"notranslate\">-InstallAutoStart</code> создаёт ярлык текущего пользователя в Startup (нужно один раз запустить на ПК). <a href=\"https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/ops/lz11/windows/README.md\">Инструкция</a>. Статическая проверка Windows GitHub runner <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43296174735\">PASS #43296174735</a>. Отдельная CI-тренировка 60 с с подтверждённым webhook была <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43293030085\">PASS #43293030085</a>. <strong>Открыто до запуска Docker Desktop на пользовательском ПК и настройки настоящего канала алертов</strong>; подготовка скрипта не означает установку.</p>"
+          },
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64#issuecomment-6840263151",
+            "body": "## ЛЗ11 — фактическое подтверждение локального Uptime Kuma / закрытие P1\n\n**Источник:** пользователь лично выполнил учебный stop/start Docker и предоставил скриншоты Kuma (UP, DOWN, восстановленный UP) и фактический JSONL журнала внутреннего webhook. Данные синтетические, монитор по `http://app:5000/login`, интерфейс `http://127.0.0.1:3001`, проверка 30–60 с по ходу демонстрации. **Время ниже — UTC, дата 2026-11-13.**\n\nРеальный журнал приёмника `lz11-alert-sink-1` (без секретов):\n```jsonl\n{\"received_at\":\"2026-11-13T00:20:17.210234+00:00\",\"status\":null,\"message\":\"KSM Local Alerts Testing\",\"monitor_name\":null}\n{\"received_at\":\"2026-11-13T00:38:16.963981+00:00\",\"status\":0,\"message\":\"[KSM login] [🔴 Down] connect EHOSTUNREACH 172.18.0.2:5000\",\"monitor_name\":\"KSM login\"}\n{\"received_at\":\"2026-11-13T00:39:13.889816+00:00\",\"status\":1,\"message\":\"[KSM login] [✅ Up] 200 - OK\",\"monitor_name\":\"KSM login\"}\n```\n\n**Фактический результат: PASS** — локально подтверждены доступность, обнаружение остановленного приложения, фактическая доставка события DOWN (0), восстановление контейнера с HTTP 200 и доставка UP (1). События были записаны внутри Docker; это **не** внешний email/Telegram-алерт и **не** доказательство круглосуточного мониторинга при выключенном ноутбуке. Скриншоты предоставлены пользователем в разговоре и не загружены в GitHub (при необходимости приложить их к этой задаче отдельно). Дополнительная независимая CI-проверка с артефактами и скриншотами: https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43333558660 . Runbook: `docs/qa/lz11/runbook.md`.\n\nКритерии #64 для учебной среды пройдены. Следующий шаг ЛЗ11: #65 offsite Google Drive и #67 независимая приёмка UAT.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6840263151,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<h2 dir=\"auto\">ЛЗ11 — фактическое подтверждение локального Uptime Kuma / закрытие P1</h2>\n<p dir=\"auto\"><strong>Источник:</strong> пользователь лично выполнил учебный stop/start Docker и предоставил скриншоты Kuma (UP, DOWN, восстановленный UP) и фактический JSONL журнала внутреннего webhook. Данные синтетические, монитор по <code class=\"notranslate\">http://app:5000/login</code>, интерфейс <code class=\"notranslate\">http://127.0.0.1:3001</code>, проверка 30–60 с по ходу демонстрации. <strong>Время ниже — UTC, дата 2026-11-13.</strong></p>\n<p dir=\"auto\">Реальный журнал приёмника <code class=\"notranslate\">lz11-alert-sink-1</code> (без секретов):</p>\n<div class=\"highlight highlight-source-json notranslate position-relative overflow-auto\" dir=\"auto\" data-snippet-clipboard-copy-content=\"{&quot;received_at&quot;:&quot;2026-11-13T00:20:17.210234+00:00&quot;,&quot;status&quot;:null,&quot;message&quot;:&quot;KSM Local Alerts Testing&quot;,&quot;monitor_name&quot;:null}\n{&quot;received_at&quot;:&quot;2026-11-13T00:38:16.963981+00:00&quot;,&quot;status&quot;:0,&quot;message&quot;:&quot;[KSM login] [🔴 Down] connect EHOSTUNREACH 172.18.0.2:5000&quot;,&quot;monitor_name&quot;:&quot;KSM login&quot;}\n{&quot;received_at&quot;:&quot;2026-11-13T00:39:13.889816+00:00&quot;,&quot;status&quot;:1,&quot;message&quot;:&quot;[KSM login] [✅ Up] 200 - OK&quot;,&quot;monitor_name&quot;:&quot;KSM login&quot;}\"><pre class=\"notranslate\">{<span class=\"pl-ent\">\"received_at\"</span>:<span class=\"pl-s\"><span class=\"pl-pds\">\"</span>2026-11-13T00:20:17.210234+00:00<span class=\"pl-pds\">\"</span></span>,<span class=\"pl-ent\">\"status\"</span>:<span class=\"pl-c1\">null</span>,<span class=\"pl-ent\">\"message\"</span>:<span class=\"pl-s\"><span class=\"pl-pds\">\"</span>KSM Local Alerts Testing<span class=\"pl-pds\">\"</span></span>,<span class=\"pl-ent\">\"monitor_name\"</span>:<span class=\"pl-c1\">null</span>}\n{<span class=\"pl-ent\">\"received_at\"</span>:<span class=\"pl-s\"><span class=\"pl-pds\">\"</span>2026-11-13T00:38:16.963981+00:00<span class=\"pl-pds\">\"</span></span>,<span class=\"pl-ent\">\"status\"</span>:<span class=\"pl-c1\">0</span>,<span class=\"pl-ent\">\"message\"</span>:<span class=\"pl-s\"><span class=\"pl-pds\">\"</span>[KSM login] [🔴 Down] connect EHOSTUNREACH 172.18.0.2:5000<span class=\"pl-pds\">\"</span></span>,<span class=\"pl-ent\">\"monitor_name\"</span>:<span class=\"pl-s\"><span class=\"pl-pds\">\"</span>KSM login<span class=\"pl-pds\">\"</span></span>}\n{<span class=\"pl-ent\">\"received_at\"</span>:<span class=\"pl-s\"><span class=\"pl-pds\">\"</span>2026-11-13T00:39:13.889816+00:00<span class=\"pl-pds\">\"</span></span>,<span class=\"pl-ent\">\"status\"</span>:<span class=\"pl-c1\">1</span>,<span class=\"pl-ent\">\"message\"</span>:<span class=\"pl-s\"><span class=\"pl-pds\">\"</span>[KSM login] [✅ Up] 200 - OK<span class=\"pl-pds\">\"</span></span>,<span class=\"pl-ent\">\"monitor_name\"</span>:<span class=\"pl-s\"><span class=\"pl-pds\">\"</span>KSM login<span class=\"pl-pds\">\"</span></span>}</pre></div>\n<p dir=\"auto\"><strong>Фактический результат: PASS</strong> — локально подтверждены доступность, обнаружение остановленного приложения, фактическая доставка события DOWN (0), восстановление контейнера с HTTP 200 и доставка UP (1). События были записаны внутри Docker; это <strong>не</strong> внешний email/Telegram-алерт и <strong>не</strong> доказательство круглосуточного мониторинга при выключенном ноутбуке. Скриншоты предоставлены пользователем в разговоре и не загружены в GitHub (при необходимости приложить их к этой задаче отдельно). Дополнительная независимая CI-проверка с артефактами и скриншотами: <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43333558660\">https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43333558660</a> . Runbook: <code class=\"notranslate\">docs/qa/lz11/runbook.md</code>.</p>\n<p dir=\"auto\">Критерии <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6355738763\" data-permission-text=\"Title is private\" data-url=\"https://github.com/Ybuuc/kaspi-store-manager/issues/64\" data-hovercard-type=\"issue\" data-hovercard-url=\"/Ybuuc/kaspi-store-manager/issues/64/hovercard\" href=\"https://github.com/Ybuuc/kaspi-store-manager/issues/64\">#64</a> для учебной среды пройдены. Следующий шаг ЛЗ11: <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6355739450\" data-permission-text=\"Title is private\" data-url=\"https://github.com/Ybuuc/kaspi-store-manager/issues/65\" data-hovercard-type=\"issue\" data-hovercard-url=\"/Ybuuc/kaspi-store-manager/issues/65/hovercard\" href=\"https://github.com/Ybuuc/kaspi-store-manager/issues/65\">#65</a> offsite Google Drive и <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6355740904\" data-permission-text=\"Title is private\" data-url=\"https://github.com/Ybuuc/kaspi-store-manager/issues/67\" data-hovercard-type=\"issue\" data-hovercard-url=\"/Ybuuc/kaspi-store-manager/issues/67/hovercard\" href=\"https://github.com/Ybuuc/kaspi-store-manager/issues/67\">#67</a> независимая приёмка UAT.</p>"
+          }
+        ],
+        "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64",
+        "title": "Ybuuc/kaspi-store-manager Issue #64 comments",
+        "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64",
+        "display_title": "Ybuuc/kaspi-store-manager Issue #64 comments"
+      },
+      "isError": false
+    }
+  },
+  {
+    "number": 65,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "comments": [
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65#issuecomment-6834026857",
+            "body": "**Частичная проверка 12.11.2026:** добавлен `ops/lz11/backup_rotate.py` (SQLite online backup с проверкой `integrity_check`/foreign keys, чтение/сверка отдельной восстановленной БД, только собственные файлы старше 30 дней под очистку). Создан отдельный Docker named volume для резервных копий и профиль `scheduled-backups`; worker запускает проверку каждые 900 секунд. В [GitHub Actions #43290704502](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43290704502) подтверждены реальный запуск отдельного сервиса, первая копия и offline restore; [#43291242294](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43291242294) — отдельно подтверждено восстановление повреждённой синтетической SQLite. **Оставляем issue OPEN:** ещё нет доказательств непрерывного расписания/30 суток retention, выбора и проверки внешнего/offsite каталога (например, Google Drive), измеренного живого RPO/RTO на пользовательском стенде. Архивы в Docker volume на той же машине не являются независимой копией.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6834026857,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<p dir=\"auto\"><strong>Частичная проверка 12.11.2026:</strong> добавлен <code class=\"notranslate\">ops/lz11/backup_rotate.py</code> (SQLite online backup с проверкой <code class=\"notranslate\">integrity_check</code>/foreign keys, чтение/сверка отдельной восстановленной БД, только собственные файлы старше 30 дней под очистку). Создан отдельный Docker named volume для резервных копий и профиль <code class=\"notranslate\">scheduled-backups</code>; worker запускает проверку каждые 900 секунд. В <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43290704502\">GitHub Actions #43290704502</a> подтверждены реальный запуск отдельного сервиса, первая копия и offline restore; <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43291242294\">#43291242294</a> — отдельно подтверждено восстановление повреждённой синтетической SQLite. <strong>Оставляем issue OPEN:</strong> ещё нет доказательств непрерывного расписания/30 суток retention, выбора и проверки внешнего/offsite каталога (например, Google Drive), измеренного живого RPO/RTO на пользовательском стенде. Архивы в Docker volume на той же машине не являются независимой копией.</p>"
+          },
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65#issuecomment-6834535926",
+            "body": "**Подготовлен и проверен на синтаксис скрипт offsite backup для Windows**: [Export-Backups.ps1](https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/ops/lz11/windows/Export-Backups.ps1) экспортирует *готовые* SQLite снимки из отдельного Docker volume, выполняет `rclone copy` (без удаления), `rclone check --one-way`, скачивает последнюю копию обратно и сверяет SHA-256; [Install-OffsiteTask.ps1](https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/ops/lz11/windows/Install-OffsiteTask.ps1) готовит задачу Windows раз в 15 минут под текущим вошедшим пользователем. Есть кнопки-запускатели `START_LZ11.cmd` / `OFFSITE_LZ11.cmd`. Синтаксис и бездействующий `-ValidateOnly` [PASS #43296174735](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43296174735). **Доказательство выгрузки в личный Google Drive отсутствует**, поскольку Docker и rclone на домашнем ПК здесь недоступны. Для DoD нужны скрин Task Scheduler и файл `%LOCALAPPDATA%\\KaspiStoreManagerLZ11\\last-offsite-check.json` после фактического выполнения. 30-дневный offsite retention ещё не наблюдался; issue оставлена открытой.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6834535926,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<p dir=\"auto\"><strong>Подготовлен и проверен на синтаксис скрипт offsite backup для Windows</strong>: <a href=\"https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/ops/lz11/windows/Export-Backups.ps1\">Export-Backups.ps1</a> экспортирует <em>готовые</em> SQLite снимки из отдельного Docker volume, выполняет <code class=\"notranslate\">rclone copy</code> (без удаления), <code class=\"notranslate\">rclone check --one-way</code>, скачивает последнюю копию обратно и сверяет SHA-256; <a href=\"https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/ops/lz11/windows/Install-OffsiteTask.ps1\">Install-OffsiteTask.ps1</a> готовит задачу Windows раз в 15 минут под текущим вошедшим пользователем. Есть кнопки-запускатели <code class=\"notranslate\">START_LZ11.cmd</code> / <code class=\"notranslate\">OFFSITE_LZ11.cmd</code>. Синтаксис и бездействующий <code class=\"notranslate\">-ValidateOnly</code> <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43296174735\">PASS #43296174735</a>. <strong>Доказательство выгрузки в личный Google Drive отсутствует</strong>, поскольку Docker и rclone на домашнем ПК здесь недоступны. Для DoD нужны скрин Task Scheduler и файл <code class=\"notranslate\">%LOCALAPPDATA%\\KaspiStoreManagerLZ11\\last-offsite-check.json</code> после фактического выполнения. 30-дневный offsite retention ещё не наблюдался; issue оставлена открытой.</p>"
+          },
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65#issuecomment-6840322154",
+            "body": "## ЛЗ №11 — подтверждённое копирование в личный Google Drive\n\n13 ноября 2026 пользователь лично выполнил `OFFSITE_LZ11.cmd` и предоставил **фактический** файл `%LOCALAPPDATA%\\KaspiStoreManagerLZ11\\last-offsite-check.json` со следующими полями:\n\n```json\n{\n  \"status\": \"PASS\",\n  \"completed_utc\": \"2026-11-13T00:43:03.4193568Z\",\n  \"backups_uploaded_or_verified\": 5,\n  \"cloud_remote\": \"gdrive:AI Projects/Kaspi-Store-Manager/Backups\",\n  \"downloaded_restore_filename\": \"ksm-daily-20261113T003643Z-cdc7b812.sqlite3\",\n  \"sha256_match\": true,\n  \"limitations\": \"Runs only while Windows/Docker/Drive are available. Synthetic demo only.\"\n}\n```\n\n**PASS — внешнее размещение и end-to-end контроль файла**: `rclone copy` + `rclone check`, скачивание одной копии из облака и идентичность SHA-256. Известны 5 локальных копий, загруженных либо сверенных с облаком. Эта проверка не раскрывает содержимое базы и не публикует учётные данные.\n\n**Остаётся подтвердить перед закрытием Issue:**\n- Задача `KaspiStoreManagerLZ11-OffsiteCopy` зарегистрирована и после очередных 15 минут имеет `LastTaskResult=0`, актуальный `LastRunTime` (проверить `Get-ScheduledTaskInfo`); исключить, что единственный PASS получен только ручным запуском.\n- Периодическое создание **нового** SQLite backup на протяжении работы контейнера; при необходимости подтвердить тестовым восстановлением скачанного снимка `PRAGMA integrity_check=ok` в изолированной базе (предыдущие CI-восстановления подтверждены отдельно).\n- Локальный 30-дневный retention реализован кодом, но длительное соблюдение в пользовательской среде по предоставленному журналу не подтверждается. Непрерывный RPO 15 минут при спящем/выключенном ноутбуке не гарантируется.\n\nДополнительная техническая проверка в CI: https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43333558616\n\n**Оставляем issue открытой** до независимого подтверждения работы по расписанию и заключительной фиксации ограничений.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6840322154,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<h2 dir=\"auto\">ЛЗ №11 — подтверждённое копирование в личный Google Drive</h2>\n<p dir=\"auto\">13 ноября 2026 пользователь лично выполнил <code class=\"notranslate\">OFFSITE_LZ11.cmd</code> и предоставил <strong>фактический</strong> файл <code class=\"notranslate\">%LOCALAPPDATA%\\KaspiStoreManagerLZ11\\last-offsite-check.json</code> со следующими полями:</p>\n<div class=\"highlight highlight-source-json notranslate position-relative overflow-auto\" dir=\"auto\" data-snippet-clipboard-copy-content=\"{\n  &quot;status&quot;: &quot;PASS&quot;,\n  &quot;completed_utc&quot;: &quot;2026-11-13T00:43:03.4193568Z&quot;,\n  &quot;backups_uploaded_or_verified&quot;: 5,\n  &quot;cloud_remote&quot;: &quot;gdrive:AI Projects/Kaspi-Store-Manager/Backups&quot;,\n  &quot;downloaded_restore_filename&quot;: &quot;ksm-daily-20261113T003643Z-cdc7b812.sqlite3&quot;,\n  &quot;sha256_match&quot;: true,\n  &quot;limitations&quot;: &quot;Runs only while Windows/Docker/Drive are available. Synthetic demo only.&quot;\n}\"><pre class=\"notranslate\">{\n  <span class=\"pl-ent\">\"status\"</span>: <span class=\"pl-s\"><span class=\"pl-pds\">\"</span>PASS<span class=\"pl-pds\">\"</span></span>,\n  <span class=\"pl-ent\">\"completed_utc\"</span>: <span class=\"pl-s\"><span class=\"pl-pds\">\"</span>2026-11-13T00:43:03.4193568Z<span class=\"pl-pds\">\"</span></span>,\n  <span class=\"pl-ent\">\"backups_uploaded_or_verified\"</span>: <span class=\"pl-c1\">5</span>,\n  <span class=\"pl-ent\">\"cloud_remote\"</span>: <span class=\"pl-s\"><span class=\"pl-pds\">\"</span>gdrive:AI Projects/Kaspi-Store-Manager/Backups<span class=\"pl-pds\">\"</span></span>,\n  <span class=\"pl-ent\">\"downloaded_restore_filename\"</span>: <span class=\"pl-s\"><span class=\"pl-pds\">\"</span>ksm-daily-20261113T003643Z-cdc7b812.sqlite3<span class=\"pl-pds\">\"</span></span>,\n  <span class=\"pl-ent\">\"sha256_match\"</span>: <span class=\"pl-c1\">true</span>,\n  <span class=\"pl-ent\">\"limitations\"</span>: <span class=\"pl-s\"><span class=\"pl-pds\">\"</span>Runs only while Windows/Docker/Drive are available. Synthetic demo only.<span class=\"pl-pds\">\"</span></span>\n}</pre></div>\n<p dir=\"auto\"><strong>PASS — внешнее размещение и end-to-end контроль файла</strong>: <code class=\"notranslate\">rclone copy</code> + <code class=\"notranslate\">rclone check</code>, скачивание одной копии из облака и идентичность SHA-256. Известны 5 локальных копий, загруженных либо сверенных с облаком. Эта проверка не раскрывает содержимое базы и не публикует учётные данные.</p>\n<p dir=\"auto\"><strong>Остаётся подтвердить перед закрытием Issue:</strong></p>\n<ul dir=\"auto\">\n<li>Задача <code class=\"notranslate\">KaspiStoreManagerLZ11-OffsiteCopy</code> зарегистрирована и после очередных 15 минут имеет <code class=\"notranslate\">LastTaskResult=0</code>, актуальный <code class=\"notranslate\">LastRunTime</code> (проверить <code class=\"notranslate\">Get-ScheduledTaskInfo</code>); исключить, что единственный PASS получен только ручным запуском.</li>\n<li>Периодическое создание <strong>нового</strong> SQLite backup на протяжении работы контейнера; при необходимости подтвердить тестовым восстановлением скачанного снимка <code class=\"notranslate\">PRAGMA integrity_check=ok</code> в изолированной базе (предыдущие CI-восстановления подтверждены отдельно).</li>\n<li>Локальный 30-дневный retention реализован кодом, но длительное соблюдение в пользовательской среде по предоставленному журналу не подтверждается. Непрерывный RPO 15 минут при спящем/выключенном ноутбуке не гарантируется.</li>\n</ul>\n<p dir=\"auto\">Дополнительная техническая проверка в CI: <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43333558616\">https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43333558616</a></p>\n<p dir=\"auto\"><strong>Оставляем issue открытой</strong> до независимого подтверждения работы по расписанию и заключительной фиксации ограничений.</p>"
+          },
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65#issuecomment-6840369598",
+            "body": "## ЛЗ №11 — пользователь подтвердил Task Scheduler после успешного Google Drive backup\n\nПолучен фактический PowerShell-вывод (13.11.2026, местное время UTC+5):\n\n```text\nTaskName                          State\nKaspiStoreManagerLZ11-OffsiteCopy Ready\n\nLastRunTime        : 13.11.2026 5:45:05\nNextRunTime        : 13.11.2026 6:00:05\nLastTaskResult     : 0\nNumberOfMissedRuns : 0\n```\n\nПредыдущий [отчёт проверки offsite копии](https://github.com/Ybuuc/kaspi-store-manager/issues/65#issuecomment-6840322154) содержит `status=PASS`, `sha256_match=true`, `backups_uploaded_or_verified=5`, `completed_utc=2026-11-13T00:43:03.4193568Z`, каталог `gdrive:AI Projects/Kaspi-Store-Manager/Backups`. Здесь подтверждён **фактический автоматический запуск** планировщика, не только запись задачи: `LastRunTime` и `LastTaskResult=0`, следующий запуск через 15 минут, пропусков нет. Общие тесты SQLite-restore/backup-worker/rollback [PASS в GitHub Actions #43333558616](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43333558616). Локальный 30-day retention реализован в `ops/lz11/backup_rotate.py`; полный эмпирический период в 30 дней **не наблюдался**. На Google Drive удаление старых версий не настроено. При выключенном/спящем ПК резервирование не выполняется, поэтому гарантированный production RPO нельзя утверждать.\n\nВерификация зафиксирована в [docs/qa/lz11/verification.md](https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/docs/qa/lz11/verification.md) (commit `739411c5`).\n\n**Вывод:** критерии учебного сценария для настроенного локального резервирования, контроля выгрузки, отдельного восстановления в CI и запуска расписания выполнены. Закрываем Issue для учебного стенда с явно записанными эксплуатационными ограничениями; это не production-certification. Следующий обязательный шаг — независимая UAT #67.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6840369598,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<h2 dir=\"auto\">ЛЗ №11 — пользователь подтвердил Task Scheduler после успешного Google Drive backup</h2>\n<p dir=\"auto\">Получен фактический PowerShell-вывод (13.11.2026, местное время UTC+5):</p>\n<div class=\"snippet-clipboard-content notranslate position-relative overflow-auto\" data-snippet-clipboard-copy-content=\"TaskName                          State\nKaspiStoreManagerLZ11-OffsiteCopy Ready\n\nLastRunTime        : 13.11.2026 5:45:05\nNextRunTime        : 13.11.2026 6:00:05\nLastTaskResult     : 0\nNumberOfMissedRuns : 0\"><pre lang=\"text\" class=\"notranslate\"><code class=\"notranslate\">TaskName                          State\nKaspiStoreManagerLZ11-OffsiteCopy Ready\n\nLastRunTime        : 13.11.2026 5:45:05\nNextRunTime        : 13.11.2026 6:00:05\nLastTaskResult     : 0\nNumberOfMissedRuns : 0\n</code></pre></div>\n<p dir=\"auto\">Предыдущий <a href=\"https://github.com/Ybuuc/kaspi-store-manager/issues/65#issuecomment-6840322154\" data-hovercard-type=\"issue\" data-hovercard-url=\"/Ybuuc/kaspi-store-manager/issues/65/hovercard\">отчёт проверки offsite копии</a> содержит <code class=\"notranslate\">status=PASS</code>, <code class=\"notranslate\">sha256_match=true</code>, <code class=\"notranslate\">backups_uploaded_or_verified=5</code>, <code class=\"notranslate\">completed_utc=2026-11-13T00:43:03.4193568Z</code>, каталог <code class=\"notranslate\">gdrive:AI Projects/Kaspi-Store-Manager/Backups</code>. Здесь подтверждён <strong>фактический автоматический запуск</strong> планировщика, не только запись задачи: <code class=\"notranslate\">LastRunTime</code> и <code class=\"notranslate\">LastTaskResult=0</code>, следующий запуск через 15 минут, пропусков нет. Общие тесты SQLite-restore/backup-worker/rollback <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43333558616\">PASS в GitHub Actions #43333558616</a>. Локальный 30-day retention реализован в <code class=\"notranslate\">ops/lz11/backup_rotate.py</code>; полный эмпирический период в 30 дней <strong>не наблюдался</strong>. На Google Drive удаление старых версий не настроено. При выключенном/спящем ПК резервирование не выполняется, поэтому гарантированный production RPO нельзя утверждать.</p>\n<p dir=\"auto\">Верификация зафиксирована в <a href=\"https://github.com/Ybuuc/kaspi-store-manager/blob/lz11-qa-uat-postmortem/docs/qa/lz11/verification.md\">docs/qa/lz11/verification.md</a> (commit <code class=\"notranslate\">739411c5</code>).</p>\n<p dir=\"auto\"><strong>Вывод:</strong> критерии учебного сценария для настроенного локального резервирования, контроля выгрузки, отдельного восстановления в CI и запуска расписания выполнены. Закрываем Issue для учебного стенда с явно записанными эксплуатационными ограничениями; это не production-certification. Следующий обязательный шаг — независимая UAT <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6355740904\" data-permission-text=\"Title is private\" data-url=\"https://github.com/Ybuuc/kaspi-store-manager/issues/67\" data-hovercard-type=\"issue\" data-hovercard-url=\"/Ybuuc/kaspi-store-manager/issues/67/hovercard\" href=\"https://github.com/Ybuuc/kaspi-store-manager/issues/67\">#67</a>.</p>"
+          }
+        ],
+        "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65",
+        "title": "Ybuuc/kaspi-store-manager Issue #65 comments",
+        "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65",
+        "display_title": "Ybuuc/kaspi-store-manager Issue #65 comments"
+      },
+      "isError": false
+    }
+  },
+  {
+    "number": 66,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "comments": [
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/66#issuecomment-6834019244",
+            "body": "**Подтверждение DoD #66 (учебный стенд):** [CI gate #43290958703](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43290958703) — 37/37 pytest, lint+dependency scan, реальная проверка собранного пакета: HTTP /login, сотрудник→/products,/orders (200), admin/reports→403. При ошибке этих checks job build FAIL и релизный артефакт не выпускается. [Повторяемый rollback #43291242294](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43291242294): взяты previous main 4e277e и candidate, в кандидата внесён synthetic HTTP 503, code rollback 0,255 с, отдельное DB restore 0,251 с, SQLite integrity=ok, post-backup order при code rollback сохранён (1→2). [Evidence ZIP](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43291242294/artifacts/13978090050); runbook: docs/qa/lz11/runbook.md, код tools/rollback_drill.py. Результат — только учебный репетиционный стенд, не production SLA. Считаем описанный DoD выполненным; пользовательский независимый UAT остаётся в #67.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6834019244,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<p dir=\"auto\"><strong>Подтверждение DoD <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6355740202\" data-permission-text=\"Title is private\" data-url=\"https://github.com/Ybuuc/kaspi-store-manager/issues/66\" data-hovercard-type=\"issue\" data-hovercard-url=\"/Ybuuc/kaspi-store-manager/issues/66/hovercard\" href=\"https://github.com/Ybuuc/kaspi-store-manager/issues/66\">#66</a> (учебный стенд):</strong> <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43290958703\">CI gate #43290958703</a> — 37/37 pytest, lint+dependency scan, реальная проверка собранного пакета: HTTP /login, сотрудник→/products,/orders (200), admin/reports→403. При ошибке этих checks job build FAIL и релизный артефакт не выпускается. <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43291242294\">Повторяемый rollback #43291242294</a>: взяты previous main 4e277e и candidate, в кандидата внесён synthetic HTTP 503, code rollback 0,255 с, отдельное DB restore 0,251 с, SQLite integrity=ok, post-backup order при code rollback сохранён (1→2). <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43291242294/artifacts/13978090050\">Evidence ZIP</a>; runbook: docs/qa/lz11/runbook.md, код tools/rollback_drill.py. Результат — только учебный репетиционный стенд, не production SLA. Считаем описанный DoD выполненным; пользовательский независимый UAT остаётся в <a class=\"issue-link js-issue-link\" data-error-text=\"Failed to load title\" data-id=\"6355740904\" data-permission-text=\"Title is private\" data-url=\"https://github.com/Ybuuc/kaspi-store-manager/issues/67\" data-hovercard-type=\"issue\" data-hovercard-url=\"/Ybuuc/kaspi-store-manager/issues/67/hovercard\" href=\"https://github.com/Ybuuc/kaspi-store-manager/issues/67\">#67</a>.</p>"
+          }
+        ],
+        "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/66",
+        "title": "Ybuuc/kaspi-store-manager Issue #66 comments",
+        "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/66",
+        "display_title": "Ybuuc/kaspi-store-manager Issue #66 comments"
+      },
+      "isError": false
+    }
+  },
+  {
+    "number": 69,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Action completed."
+        }
+      ],
+      "structuredContent": {
+        "comments": [
+          {
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/69#issuecomment-6833627994",
+            "body": "**Исправлено и проверено 12.11.2026 на синтетическом CI-стенде**. Commit `2fa84e8bcb4ca7c142628d1d842078c326d65868`: правильный логин больше не делает лишний SQLite UPDATE при нулевых счётчиках ошибок, Docker-демо работает на Gunicorn (2 workers, 16 threads). Полный повтор **200 VUs × 30s**, 100 синтетических товаров: p95 `/products` **22,4 мс** (≤800), HTTP errors **0%**, 5440/5440 checks (**100%**). [GitHub Actions успешный run #43289082394](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43289082394), [архив k6 summary](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43289082394/artifacts/13976667230). [pytest integration #43289082317](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43289082317) и [security #43289095625](https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43289095625) завершились успешно. Демо, не production SLO; тестовый датасет 100 SKU.",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "id": 6833627994,
+            "pull_request_review_id": null,
+            "in_reply_to_id": null,
+            "created_at": null,
+            "updated_at": null,
+            "review": null,
+            "side": null,
+            "line": null,
+            "start_line": null,
+            "path": null,
+            "body_html": "<p dir=\"auto\"><strong>Исправлено и проверено 12.11.2026 на синтетическом CI-стенде</strong>. Commit <code class=\"notranslate\">2fa84e8bcb4ca7c142628d1d842078c326d65868</code>: правильный логин больше не делает лишний SQLite UPDATE при нулевых счётчиках ошибок, Docker-демо работает на Gunicorn (2 workers, 16 threads). Полный повтор <strong>200 VUs × 30s</strong>, 100 синтетических товаров: p95 <code class=\"notranslate\">/products</code> <strong>22,4 мс</strong> (≤800), HTTP errors <strong>0%</strong>, 5440/5440 checks (<strong>100%</strong>). <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43289082394\">GitHub Actions успешный run #43289082394</a>, <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43289082394/artifacts/13976667230\">архив k6 summary</a>. <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43289082317\">pytest integration #43289082317</a> и <a href=\"https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43289095625\">security #43289095625</a> завершились успешно. Демо, не production SLO; тестовый датасет 100 SKU.</p>"
+          }
+        ],
+        "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/69",
+        "title": "Ybuuc/kaspi-store-manager Issue #69 comments",
+        "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/69",
+        "display_title": "Ybuuc/kaspi-store-manager Issue #69 comments"
+      },
+      "isError": false
+    }
+  }
+]

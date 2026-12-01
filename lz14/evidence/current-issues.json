@@ -1,0 +1,980 @@
+{
+  "retrieved_at": "2026-12-01",
+  "repository": "Ybuuc/kaspi-store-manager",
+  "issues": [
+    {
+      "number": 22,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 5724931764,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/22",
+            "title": "DEP-01 — GitHub repository және Issues қолжетімділігі",
+            "issue_number": 22,
+            "body": "## Түрі\nСыртқы сервис\n\n## Сипаттама\nKaspi Store Manager жобасының source code, Issues, құжаттама және version control жұмысы GitHub қолжетімділігіне тәуелді.\n\n## Иесі\nDeveloper / Repository Owner\n\n## Растау күні\n06.10.2026\n\n## Күйі\nConfirmed\n\n## Қабылдау/растау шарты\n- Репозиторий ашылады.\n- Issues құру және жаңарту мүмкін.\n- Құжаттарды main тармағына commit жасау мүмкін.\n",
+            "state": "closed",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": [
+              {
+                "name": "dependency",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "planning",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "confirmed",
+                "color": "ededed",
+                "description": null
+              }
+            ],
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 0,
+            "created_at": "2026-10-06T07:50:33Z",
+            "updated_at": "2026-10-06T07:51:12Z",
+            "closed_at": "2026-10-06T07:51:12Z",
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/22",
+            "display_title": "DEP-01 — GitHub repository және Issues қолжетімділігі"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/22",
+          "title": "DEP-01 — GitHub repository және Issues қолжетімділігі",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/22",
+          "display_title": "DEP-01 — GitHub repository және Issues қолжетімділігі"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 23,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 5724932093,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/23",
+            "title": "DEP-02 — Kaspi API қолжетімділігі және интеграция шарты",
+            "issue_number": 23,
+            "body": "## Түрі\nСыртқы интеграция\n\n## Сипаттама\nТапсырыстарды нақты Kaspi сервисімен синхрондау үшін Kaspi API қолжетімділігі, авторизация тәсілі және интеграция шарттары анықталуы тиіс.\n\n## Иесі\nProject Manager / Kaspi integration owner\n\n## Жоспарлы растау күні\n23.10.2026\n\n## Күйі\nPending. Жоба иесінде сатушы кабинеті мен API токені жоқ. Нақты интеграция басталмайды; оқу тапсырыстары ғана қолданылады. Бұл тәуелділік жергілікті оқу демонстрациясын бөгемейді және тек нақты Kaspi деректерімен жұмыс істеу кезеңіне қатысты.\n\n## Растау шарты\n- API қолжетімділігі анықталған.\n- Authentication тәсілі келісілген.\n- Қажетті endpoint-тер тізімі бекітілген.\n\n## Жоспарлы жалғасы\nБұл ашық тапсырма оқу нұсқасының міндетті бөлігі емес. Сатушы кабинеті мен ресми API қолжетімділігі пайда болғанда, әдістер мен рұқсаттарды тексеріп, нақты тапсырыстар интеграциясын бөлек орындауға кірісеміз.\n",
+            "state": "open",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": [
+              {
+                "name": "dependency",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "planning",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "pending",
+                "color": "ededed",
+                "description": null
+              }
+            ],
+            "milestone": null,
+            "state_reason": null,
+            "comments": 0,
+            "created_at": "2026-10-06T07:50:35Z",
+            "updated_at": "2026-10-31T21:50:28Z",
+            "closed_at": null,
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/23",
+            "display_title": "DEP-02 — Kaspi API қолжетімділігі және интеграция шарты"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/23",
+          "title": "DEP-02 — Kaspi API қолжетімділігі және интеграция шарты",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/23",
+          "display_title": "DEP-02 — Kaspi API қолжетімділігі және интеграция шарты"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 24,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 5724932430,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/24",
+            "title": "DEP-03 — PostgreSQL / DB hosting ортасының қолжетімділігі",
+            "issue_number": 24,
+            "body": "## Түрі\nСыртқы инфрақұрылым\n\n## Сипаттама\nProduct, Inventory және Orders деректерін тұрақты сақтау үшін PostgreSQL немесе балама DB hosting ортасы қажет.\n\n## Иесі\nDeveloper / Hosting provider\n\n## Жоспарлы растау күні\n16.10.2026\n\n## Күйі\nPending. Жоба иесі жұмыс алаңы әлі таңдалмағанын растады. Жергілікті SQLite нұсқасы және қолмен жасалатын резервтік көшірме бар; өндірістік HTTPS, жоспарлы backup және жүктеме тексерісі әлі жүргізілмеген. Бұл тәуелділік жергілікті оқу демонстрациясын бөгемейді және тек жария орналастыру кезеңіне қатысты.\n\n## Растау шарты\n- Орналастыру ортасы таңдалған.\n- Қосылу параметрлері анықталған.\n- Backup мүмкіндігі тексерілген.\n\n## Жоспарлы жалғасы\nБұл ашық тапсырма оқу нұсқасының міндетті бөлігі емес. Орналастыру ортасы мен тиісті құралдар қолжетімді болғанда, PostgreSQL/балама деректер базасын, HTTPS, жоспарлы backup және жүктеме тексерісін орындауға кірісеміз.\n",
+            "state": "open",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": [
+              {
+                "name": "dependency",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "planning",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "pending",
+                "color": "ededed",
+                "description": null
+              }
+            ],
+            "milestone": null,
+            "state_reason": null,
+            "comments": 0,
+            "created_at": "2026-10-06T07:50:37Z",
+            "updated_at": "2026-10-31T21:50:23Z",
+            "closed_at": null,
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/24",
+            "display_title": "DEP-03 — PostgreSQL / DB hosting ортасының қолжетімділігі"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/24",
+          "title": "DEP-03 — PostgreSQL / DB hosting ортасының қолжетімділігі",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/24",
+          "display_title": "DEP-03 — PostgreSQL / DB hosting ортасының қолжетімділігі"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 25,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 5724932756,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/25",
+            "title": "DEP-04 — Low-stock threshold мәнін бекіту",
+            "issue_number": 25,
+            "body": "## Түрі\nТапсырыс беруші шешімі\n\n## Сипаттама\nUS-09 төмен қалдық туралы ескерту функциясы үшін threshold мәні немесе оны конфигурациялау ережесі анықталуы тиіс.\n\n## Иесі\nStore Owner / Customer\n\n## Жоспарлы растау күні\n30.10.2026\n\n## Күйі\nConfirmed — жоба иесі әр тауарға жеке бапталатын шекті таңдады. Сандық мән әр тауар үшін қолданбада орнатылады; әдепкі шек жоқ. [US-09 критерийлері](https://github.com/Ybuuc/kaspi-store-manager/issues/13) осы ережемен жаңартылды. Жоспарлы күн нақты шешім күні ретінде қабылданбайды.\n\n## Растау шарты\n- [x] Threshold мәні немесе есептеу ережесі бекітілген.\n- [x] Acceptance Criteria жаңартылған.",
+            "state": "closed",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": [
+              {
+                "name": "dependency",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "planning",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "pending",
+                "color": "ededed",
+                "description": null
+              }
+            ],
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 0,
+            "created_at": "2026-10-06T07:50:38Z",
+            "updated_at": "2026-10-31T20:47:26Z",
+            "closed_at": "2026-10-31T20:47:26Z",
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/25",
+            "display_title": "DEP-04 — Low-stock threshold мәнін бекіту"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/25",
+          "title": "DEP-04 — Low-stock threshold мәнін бекіту",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/25",
+          "display_title": "DEP-04 — Low-stock threshold мәнін бекіту"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 26,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 5724933603,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/26",
+            "title": "DEP-05 — Order Status workflow келісімі",
+            "issue_number": 26,
+            "body": "## Түрі\nТапсырыс беруші шешімі\n\n## Сипаттама\nUS-14 үшін тапсырыс статустары және рұқсат етілген ауысулар анықталуы тиіс.\n\n## Иесі\nStore Owner / Customer\n\n## Жоспарлы растау күні\n06.11.2026\n\n## Шешім\nЖоба иесі келесі статустар мен ауысуларды бекітті:\n- `Жаңа` → `Өңделуде` немесе `Бас тартылды`;\n- `Өңделуде` → `Орындалды` немесе `Бас тартылды`;\n- `Орындалды` және `Бас тартылды` — соңғы статустар, бұдан әрі өзгермейді.\n\nРұқсат етілмеген статус пен ауысу қабылданбайды. Бұл шешім US-14 іске асыруына негіз болады.",
+            "state": "closed",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": [
+              {
+                "name": "dependency",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "planning",
+                "color": "ededed",
+                "description": null
+              }
+            ],
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 0,
+            "created_at": "2026-10-06T07:50:42Z",
+            "updated_at": "2026-10-31T21:22:34Z",
+            "closed_at": "2026-10-31T21:22:24Z",
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/26",
+            "display_title": "DEP-05 — Order Status workflow келісімі"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/26",
+          "title": "DEP-05 — Order Status workflow келісімі",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/26",
+          "display_title": "DEP-05 — Order Status workflow келісімі"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 27,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 5724939571,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/27",
+            "title": "M1 — MVP Core Ready",
+            "issue_number": 27,
+            "body": "## Increment\nIncrement 1 — MVP Core\n\n## Scope\nUS-01–US-08\n\n## Жоспарлы күні\n30.10.2026\n\n## Дайындық критерийлері\n- [x] US-01–US-08 Acceptance Criteria орындалған.\n- [x] Critical defect жоқ.\n- [x] Негізгі positive және negative tests өткен.\n- [x] SKU unique және inventory validation тексерілген.\n- [x] GitHub Issues жаңартылған.\n\n## Бағасы\n33 сағ\n\n## Нақты нәтиже — 01.11.2026\n[PR #40](https://github.com/Ybuuc/kaspi-store-manager/pull/40) және [PR #41](https://github.com/Ybuuc/kaspi-store-manager/pull/41) біріктірілді. Жоспарлы 30.10.2026 күні өзгертілмейді; нақты аяқталу дерегі PR тарихында.",
+            "state": "closed",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": [
+              {
+                "name": "planning",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "milestone",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "release",
+                "color": "ededed",
+                "description": null
+              }
+            ],
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 0,
+            "created_at": "2026-10-06T07:51:14Z",
+            "updated_at": "2026-10-31T19:55:49Z",
+            "closed_at": "2026-10-31T19:51:06Z",
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/27",
+            "display_title": "M1 — MVP Core Ready"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/27",
+          "title": "M1 — MVP Core Ready",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/27",
+          "display_title": "M1 — MVP Core Ready"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 28,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 5724939949,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/28",
+            "title": "M2 — Operations Ready",
+            "issue_number": 28,
+            "body": "## Increment\nIncrement 2 — Business Operations\n\n## Scope\nUS-09, US-10, US-11, US-13\n\n## Жоспарлы күні\n20.11.2026\n\n## Дайындық критерийлері\n- [x] Low-stock notification шектік мәнге сәйкес жұмыс істейді — әр тауарға жеке шек, каталог пен карточкадағы ескерту ([PR #48](https://github.com/Ybuuc/kaspi-store-manager/pull/48)).\n- [x] Архивтеу/қалпына келтіру жұмыс істейді ([PR #43](https://github.com/Ybuuc/kaspi-store-manager/pull/43)).\n- [x] Бағаны өзгерту сақталады ([PR #46](https://github.com/Ybuuc/kaspi-store-manager/pull/46)).\n- [x] Тапсырыстар тізімі және status filtering жұмыс істейді — оқу деректерімен ([PR #47](https://github.com/Ybuuc/kaspi-store-manager/pull/47)).\n- [x] Regression tests өткен — PR #48-де 16 unit tests және Application tests / Security scans сәтті аяқталды.\n\n## Нақты нәтиже\nБарлық төрт US issue жабылды, код `main` тармағына біріктірілді. GitHub PR мен issue оқиғалары нақты аяқталу уақытын береді; жоспарлы 20.11.2026 күні нақты күн ретінде қолданылмайды. Тапсырыстар әзірге тек оқу деректерімен көрсетіледі. Нақты Kaspi API интеграциясы [DEP-02 #23](https://github.com/Ybuuc/kaspi-store-manager/issues/23) бойынша ашық.\n\n## Бағасы\n20 сағ",
+            "state": "closed",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": [
+              {
+                "name": "planning",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "milestone",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "release",
+                "color": "ededed",
+                "description": null
+              }
+            ],
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 0,
+            "created_at": "2026-10-06T07:51:16Z",
+            "updated_at": "2026-10-31T20:54:46Z",
+            "closed_at": "2026-10-31T20:54:46Z",
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/28",
+            "display_title": "M2 — Operations Ready"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/28",
+          "title": "M2 — Operations Ready",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/28",
+          "display_title": "M2 — Operations Ready"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 29,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 5724940296,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/29",
+            "title": "M3 — Semester Release",
+            "issue_number": 29,
+            "body": "## Increment\nIncrement 3 — Management & Control\n\n## Scope\nUS-15, US-17\n\n## Жоспарлы күні\n11.12.2026\n\n## Дайындық критерийлері\n- [x] Қойма есебі дұрыс есептеледі — [US-15](https://github.com/Ybuuc/kaspi-store-manager/issues/18), [PR #50](https://github.com/Ybuuc/kaspi-store-manager/pull/50).\n- [x] Admin/Employee құқықтары бөлінген — [US-17](https://github.com/Ybuuc/kaspi-store-manager/issues/20), [PR #50](https://github.com/Ybuuc/kaspi-store-manager/pull/50).\n- [x] Must Have NFR талаптары бойынша тексеру нәтижелері тіркелген — [тексеру тізілімі](https://github.com/Ybuuc/kaspi-store-manager/blob/main/docs/requirements/must-have-nfr-evidence.md) өткен, жартылай және әлі өтпеген тексерулерді ажыратады.\n- [x] Құжаттама және release notes жаңартылған — [PR #50](https://github.com/Ybuuc/kaspi-store-manager/pull/50), [PR #53](https://github.com/Ybuuc/kaspi-store-manager/pull/53).\n\n## Ағымдағы шектеулер\nNFR-01, NFR-02, NFR-08 және NFR-11 әлі толық расталмаған. Жұмыс ортасы, HTTPS, 200 пайдаланушы жүктемесі және күнделікті backup/30 күн сақтау тексерілмеген. DEP-03 және PRIV-03 ашық. Формалды чек-лист бойынша нәтижелер тіркелгенімен, M3-ті дайын өндірістік релиз ретінде жабуға болмайды; issue ашық қалады.\n\n## Бағасы\n12 сағ\n\n## Жоспарлы жалғасы\nОқу демонстрациясы орындалады; M3 өндірістік дайындық ретінде ашық қалады. Орналастыру құралдары қолжетімді болғанда қалған Must Have NFR-лерді жұмыс ортасында тексеріп, нәтижесіне қарай milestone-ды қайта қараймыз.\n",
+            "state": "open",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": [
+              {
+                "name": "planning",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "milestone",
+                "color": "ededed",
+                "description": null
+              },
+              {
+                "name": "release",
+                "color": "ededed",
+                "description": null
+              }
+            ],
+            "milestone": null,
+            "state_reason": null,
+            "comments": 0,
+            "created_at": "2026-10-06T07:51:18Z",
+            "updated_at": "2026-10-31T21:50:33Z",
+            "closed_at": null,
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/29",
+            "display_title": "M3 — Semester Release"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/29",
+          "title": "M3 — Semester Release",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/29",
+          "display_title": "M3 — Semester Release"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 32,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 5829541642,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/32",
+            "title": "PRIV-03: Жеке деректер картасы мен сақтау саясатын бекіту",
+            "issue_number": 32,
+            "body": "## Мақсат\nЖүйе нақты қандай жеке деректерді өңдейтінін, мақсатын, құқықтық негізін, сақтау орнын, қолжетімділік пен жою мерзімін анықтау.\n\n## Қабылдау критерийлері\n- [ ] Әр өріс үшін мақсат пен құқықтық негіз жауапты тұлғамен тексерілген.\n- [ ] Қажет емес деректер MVP-ден алынып тасталған.\n- [ ] Деректер орналасуы мен рөлдер бойынша қолжетімділік жазылған.\n- [ ] Retention және жою тәртібі бекітілген.\n- [x] docs/security/lz7/compliance-checklist.md бастапқы бағалау және тексерілмеген тармақтармен жаңартылған.\n\n## Ағымдағы күй — 20.10.2026\nЧек-лист жаңартылды: репозиторийде қолданба коды мен нақты деректер схемасы табылмағандықтан, деректер картасы әзірше жобалық болжамдар мен ашық тармақтарды көрсетеді. Құқықтық негіз, нақты сақтау орны, сақтау мерзімі және жою рәсімі ресми бекітілмеген. Сондықтан issue ашық қалады; деректер схемасы мен орналастыру ортасы анықталғаннан кейін ғана талаптарды растауға болады.\n\n**Жауапты:** Ораз Динмухаммед Канатбекулы (уақытша жоба иесі)\n**Мерзімі:** 27.10.2026\n**Байланысты тәуекелдер:** R03, R07, R17.\n\n## Нақты күй — 01.11.2026\n[PR #41](https://github.com/Ybuuc/kaspi-store-manager/pull/41) арқылы MVP-дің нақты деректер схемасы [сәйкестік чек-листіне](https://github.com/Ybuuc/kaspi-store-manager/blob/main/docs/security/lz7/compliance-checklist.md) енгізілді; MVP клиенттің жеке не төлем деректерін жинамайды. Құқықтық негіз, өндірістік деректер орналасуы, retention және жою тәртібі жауапты тұлғамен әлі бекітілмеген. Issue ашық қалады.\n\n## Жоспарлы жалғасы\nБұл тапсырма жоба иесінің шешімімен ашық және жоспарлы күйде қалады. Нақты орналастыру мен деректерді өңдеу қажет болғанда жауапты тұлға құқықтық негізді, сақтау/жою мерзімдерін және қолжетімділікті бекіткеннен кейін ғана аяқтауға кірісеміз.\n",
+            "state": "open",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": null,
+            "labels": null,
+            "milestone": null,
+            "state_reason": null,
+            "comments": 0,
+            "created_at": "2026-10-13T11:33:28Z",
+            "updated_at": "2026-10-31T21:50:39Z",
+            "closed_at": null,
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/32",
+            "display_title": "PRIV-03: Жеке деректер картасы мен сақтау саясатын бекіту"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/32",
+          "title": "PRIV-03: Жеке деректер картасы мен сақтау саясатын бекіту",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/32",
+          "display_title": "PRIV-03: Жеке деректер картасы мен сақтау саясатын бекіту"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 64,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6355738763,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64",
+            "title": "[ЛЗ11][P1] Добавить проверку доступности демо и фиксацию alert-событий",
+            "issue_number": 64,
+            "body": "## Контекст\nУчебный postmortem: контролируемый HTTP 503 в тренировке отката от 03.11.2026. Это **не production-инцидент**.\n\n**Ответственный:** Ybuuc (роль DevOps/оператор демо). **Срок:** 2026-11-16. **Приоритет:** P1.\n\n## DoD\n- [ ] На отдельном демо-стенде в Docker запущены приложение и Uptime Kuma (с локальными портами).\n- [ ] В Uptime Kuma создан HTTP-monitor `http://app:5000/login`, интервал 60 с; зафиксированы проверка UP и контролируемый DOWN.\n- [ ] Доказательства: дата/время, скриншот или экспорт события, commit/PR в issue; секретов в скриншотах нет.\n- [ ] В runbook указано, кому сообщать о сбое и как проверить восстановление.\n\n**Зависимости:** PR ЛЗ11, Docker Desktop, отдельная учебная БД. **Не закрывать по одному факту добавления YAML.**",
+            "state": "closed",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": null,
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 4,
+            "created_at": "2026-11-12T17:48:47Z",
+            "updated_at": "2026-11-13T00:41:09Z",
+            "closed_at": "2026-11-13T00:41:09Z",
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64",
+            "display_title": "[ЛЗ11][P1] Добавить проверку доступности демо и фиксацию alert-событий"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64",
+          "title": "[ЛЗ11][P1] Добавить проверку доступности демо и фиксацию alert-событий",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/64",
+          "display_title": "[ЛЗ11][P1] Добавить проверку доступности демо и фиксацию alert-событий"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 65,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6355739450,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65",
+            "title": "[ЛЗ11][P1] Автоматизировать резервные копии и тренировку восстановления SQLite",
+            "issue_number": 65,
+            "body": "## Контекст\nДля локального стенда есть ручная команда `backup-db`; NFR-05 (RPO≤15 минут), NFR-11 (ежедневные backup и 30 дней хранения) без регулярного запуска не подтверждены.\n\n**Ответственный:** Ybuuc (роль разработчик/DBA). **Срок:** 2026-11-18. **Приоритет:** P1.\n\n## DoD\n- [ ] Выбран безопасный внешний каталог для backup (не в репозитории), настроены расписание и retention 30 дней для демо.\n- [ ] Раз в день записывается проверяемая согласованная SQLite-копия через `backup-db`; логируются результат и ошибки.\n- [ ] В отдельной тестовой копии проведено восстановление, `PRAGMA integrity_check = ok`, проверены пользователь, товар и заказ.\n- [ ] Документированы фактические RPO/RTO учебного теста и границы применимости; не обещать production SLO без замеров.\n\n**Зависимости:** согласовать среду и целевой путь хранения. Не хранить пароли/данные пользователей в Git.",
+            "state": "closed",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": null,
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 4,
+            "created_at": "2026-11-12T17:48:49Z",
+            "updated_at": "2026-11-13T00:47:14Z",
+            "closed_at": "2026-11-13T00:47:14Z",
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65",
+            "display_title": "[ЛЗ11][P1] Автоматизировать резервные копии и тренировку восстановления SQLite"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65",
+          "title": "[ЛЗ11][P1] Автоматизировать резервные копии и тренировку восстановления SQLite",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/65",
+          "display_title": "[ЛЗ11][P1] Автоматизировать резервные копии и тренировку восстановления SQLite"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 66,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6355740202,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/66",
+            "title": "[ЛЗ11][P1] Ввести pre-release smoke gate и сценарий отката для демо",
+            "issue_number": 66,
+            "body": "## Контекст\nСуществующая тренировка 03.11.2026 показала восстановление после искусственного 503, но не доказывает проверку будущих релизов или наблюдение реального инцидента.\n\n**Ответственный:** Ybuuc (роль QA/Release Manager). **Срок:** 2026-11-20. **Приоритет:** P1.\n\n## DoD\n- [ ] Перед релизом в изолированном стенде запускаются `pytest` и smoke-check входа, каталога и прав доступа.\n- [ ] При ошибке релиз блокируется; записываются commit SHA, артефакт тестов и ссылка на результат.\n- [ ] Runbook содержит решение rollback, контроль базы и проверку после восстановления.\n- [ ] На отдельной синтетической базе воспроизведен отказ и повторен smoke после отката; ни один результат не назван production-метрикой.\n\n**Связь:** ЛЗ11 test plan, UAT-протокол, postmortem.",
+            "state": "closed",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": null,
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 1,
+            "created_at": "2026-11-12T17:48:52Z",
+            "updated_at": "2026-11-12T19:40:07Z",
+            "closed_at": "2026-11-12T19:40:09Z",
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/66",
+            "display_title": "[ЛЗ11][P1] Ввести pre-release smoke gate и сценарий отката для демо"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/66",
+          "title": "[ЛЗ11][P1] Ввести pre-release smoke gate и сценарий отката для демо",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/66",
+          "display_title": "[ЛЗ11][P1] Ввести pre-release smoke gate и сценарий отката для демо"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 67,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6355740904,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/67",
+            "title": "[ЛЗ11][P1] Провести UAT с другой командой и подписать протокол",
+            "issue_number": 67,
+            "body": "## Цель\nПровести независимую приемку инкремента `Kaspi Store Manager` по не менее 8 сценариям, а не только собственное тестирование.\n\n**Ответственный:** Ybuuc (роль QA-координатор). **Срок для организации:** 2026-11-19. **Приоритет:** P1.\n\n## DoD\n- [ ] Согласованы название другой команды, два участника (включая принимающего), дата и commit SHA.\n- [ ] Пройдены UAT-01..UAT-10 из `docs/qa/lz11/uat-scenarios.md` на синтетической БД.\n- [ ] В `docs/qa/lz11/uat-protocol.md` заполнены actual, evidence, PASS/FAIL, подпись/решение заказчика.\n- [ ] Все **фактически обнаруженные** замечания созданы отдельными issues с P0/P1/P2/P3, шагами, expected/actual и ссылкой на UAT-ID.\n- [ ] Итог: Accept / Conditional accept / Reject; при P0/P1 приемка блокируется.\n\n**Текущий статус:** не проведено; участников, даты и результата пока нет. Не выдавать подготовленные сценарии за выполненный UAT.",
+            "state": "open",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": null,
+            "milestone": null,
+            "state_reason": null,
+            "comments": 2,
+            "created_at": "2026-11-12T17:48:54Z",
+            "updated_at": "2026-11-12T20:03:03Z",
+            "closed_at": null,
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/67",
+            "display_title": "[ЛЗ11][P1] Провести UAT с другой командой и подписать протокол"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/67",
+          "title": "[ЛЗ11][P1] Провести UAT с другой командой и подписать протокол",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/67",
+          "display_title": "[ЛЗ11][P1] Провести UAT с другой командой и подписать протокол"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 69,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6357298416,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/69",
+            "title": "[ЛЗ11][P1] NFR-01: p95 каталога 1,6 с при 200 VU (лимит 800 мс)",
+            "issue_number": 69,
+            "body": "## Воспроизведение (реальное измерение на синтетическом CI-стенде)\n- GitHub Actions: https://github.com/Ybuuc/kaspi-store-manager/actions/runs/43288545717\n- Изолированный контейнер Flask, 100 синтетических товаров, 200 VU, 30 секунд, сценарий `tests/lz11/load/read_catalog.js`.\n- Получено: p95 `/products` = **1,6 с** против целевых **800 мс**; 0% ошибок каталога; **190/200** входов успешны, суммарно 2455/2465 checks (99,59%).\n- Отдельно: резервная копия SQLite и проверка restore — PASS; stop/start runbook — PASS.\n\n## Ожидается\np95 `/products` ≤800 мс, доля ошибок <1%, исправный вход под нагрузкой.\n\n## DoD\n- [ ] Устранить узкие места без ослабления бизнес-логики и авторизации.\n- [ ] Перезапустить **точно 200 VU и 30 сек**, на эквивалентных фикстурах, сохранить фактический JSON и SHA.\n- [ ] Прогнать unit/integration/security CI.\n- [ ] Закрыть только после подтверждённого соответствия, указав ограничения среды.\n\n**Тип:** подтверждённый дефект производительности учебного демо, не production-метрика. **Приоритет P1**, owner Ybuuc (QA/Backend).",
+            "state": "closed",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": null,
+            "labels": null,
+            "milestone": null,
+            "state_reason": "completed",
+            "comments": 1,
+            "created_at": "2026-11-12T19:19:44Z",
+            "updated_at": "2026-11-12T19:22:59Z",
+            "closed_at": "2026-11-12T19:22:59Z",
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/69",
+            "display_title": "[ЛЗ11][P1] NFR-01: p95 каталога 1,6 с при 200 VU (лимит 800 мс)"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/69",
+          "title": "[ЛЗ11][P1] NFR-01: p95 каталога 1,6 с при 200 VU (лимит 800 мс)",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/69",
+          "display_title": "[ЛЗ11][P1] NFR-01: p95 каталога 1,6 с при 200 VU (лимит 800 мс)"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 71,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6489051054,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/71",
+            "title": "[ЛЗ7/11][A1] Утвердить migration gate и регрессию на копии архивной базы",
+            "issue_number": 71,
+            "body": "Владелец: @Ybuuc до распределения со вторым участником. Срок: 26.11.2026.\nРиск: потеря старых полей/связей при адаптации app.db. Триггер: verify_preservation сообщает расхождение хотя бы одного поля либо migration test падает.\nДействие: включить в release checklist проверку всех исходных колонок, повтор миграции и целостности, выполнять на копии, не публикуя app.db.\nГотовность: независимый участник подтвердил прогон, ссылки на CI/отчёт приложены. Код проверки подготовлен, независимое подтверждение ещё не получено.",
+            "state": "open",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": null,
+            "milestone": null,
+            "state_reason": null,
+            "comments": 0,
+            "created_at": "2026-11-19T11:58:29Z",
+            "updated_at": "2026-11-19T11:58:29Z",
+            "closed_at": null,
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/71",
+            "display_title": "[ЛЗ7/11][A1] Утвердить migration gate и регрессию на копии архивной базы"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/71",
+          "title": "[ЛЗ7/11][A1] Утвердить migration gate и регрессию на копии архивной базы",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/71",
+          "display_title": "[ЛЗ7/11][A1] Утвердить migration gate и регрессию на копии архивной базы"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 72,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6489052813,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/72",
+            "title": "[ЛЗ7/11][A2] Подтвердить расписание backup и измерить восстановление app.db",
+            "issue_number": 72,
+            "body": "Владелец: @Ybuuc до распределения с участником 2. Срок: 26.11.2026.\nРиск: потеря данных; триггер: нет успешной копии за сутки либо integrity_check != ok.\nДействие: запустить бесплатный backup-сервис/локальный процесс, хранить копии 30 дней; восстановить всю app.db на изолированном стенде и измерить RTO. Для RPO15мин определить интервал<=900сек и место.\nГотовность: реальный журнал копий и восстановления приложен; целевые RPO/RTO не объявлять подтверждёнными одним автотестом.",
+            "state": "open",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": null,
+            "milestone": null,
+            "state_reason": null,
+            "comments": 0,
+            "created_at": "2026-11-19T11:58:35Z",
+            "updated_at": "2026-11-19T11:58:35Z",
+            "closed_at": null,
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/72",
+            "display_title": "[ЛЗ7/11][A2] Подтвердить расписание backup и измерить восстановление app.db"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/72",
+          "title": "[ЛЗ7/11][A2] Подтвердить расписание backup и измерить восстановление app.db",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/72",
+          "display_title": "[ЛЗ7/11][A2] Подтвердить расписание backup и измерить восстановление app.db"
+        },
+        "isError": false
+      }
+    },
+    {
+      "number": 73,
+      "response": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Action completed."
+          }
+        ],
+        "structuredContent": {
+          "issue": {
+            "id": 6489055304,
+            "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/73",
+            "title": "[ЛЗ7/11/12][A3] Подтвердить privacy/ИИ и независимую приёмку архивной версии",
+            "issue_number": 73,
+            "body": "Владелец: @Ybuuc. Срок: 26.11.2026.\nРиски: неутверждённое основание/срок хранения ПДн и ложное объявление приёмки. Триггер: нет согласованной политики данных либо независимой подписи перед релизом.\nДействие: согласовать с владельцем магазина данные и retention, проверить отсутствие app.db/.env в Git/CI, оставить AI_PROVIDER=off до независимых эталонов и настоящего eval. Провести сценарии UAT совместно с другой командой.\nСвязанные исходные задачи: #32 (privacy), #67 (UAT); эта задача координирует проверку новой архивной версии, не закрывает их автоматически.\nГотовность: политика и протокол подтверждены; неизвестные владельцы/результаты не заполнять предположениями.",
+            "state": "open",
+            "user": {
+              "login": "Ybuuc",
+              "name": "Ybuuc",
+              "email": null,
+              "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+              "id": 66534886
+            },
+            "assignees": [
+              {
+                "login": "Ybuuc",
+                "name": "Ybuuc",
+                "email": null,
+                "avatar_url": "https://avatars.githubusercontent.com/u/66534886?v=4",
+                "id": 66534886
+              }
+            ],
+            "labels": null,
+            "milestone": null,
+            "state_reason": null,
+            "comments": 0,
+            "created_at": "2026-11-19T11:58:44Z",
+            "updated_at": "2026-11-19T11:58:44Z",
+            "closed_at": null,
+            "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/73",
+            "display_title": "[ЛЗ7/11/12][A3] Подтвердить privacy/ИИ и независимую приёмку архивной версии"
+          },
+          "url": "https://github.com/Ybuuc/kaspi-store-manager/issues/73",
+          "title": "[ЛЗ7/11/12][A3] Подтвердить privacy/ИИ и независимую приёмку архивной версии",
+          "display_url": "https://github.com/Ybuuc/kaspi-store-manager/issues/73",
+          "display_title": "[ЛЗ7/11/12][A3] Подтвердить privacy/ИИ и независимую приёмку архивной версии"
+        },
+        "isError": false
+      }
+    }
+  ]
+}

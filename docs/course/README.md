@@ -44,3 +44,9 @@ Gemini,parser и history сохраняются в kaspibot/. Главный и�
 [A1: migration gate](https://github.com/Ybuuc/kaspi-store-manager/issues/71),
 [A2: backup/recovery](https://github.com/Ybuuc/kaspi-store-manager/issues/72),
 [A3: privacy/UAT/ИИ](https://github.com/Ybuuc/kaspi-store-manager/issues/73).
+
+## ЛЗ 13 и ЛЗ 14
+
+[PM-ассистент](../../lz13/README.md): реальный исторический запуск Ollama, два спринта и журнал ошибок; экономия не заявлена.
+
+[Портфель и отчёт руководству](../../lz14/README.md): WSJF 10 инициатив, локальный Streamlit, варианты переноса и план внедрения. Единый отчёт Word содержит только ЛЗ 14. Реальный разговор со спонсором остаётся отдельным действием.

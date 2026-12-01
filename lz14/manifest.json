@@ -1,0 +1,220 @@
+{
+  "as_of": "2026-12-01",
+  "repository": "Ybuuc/kaspi-store-manager",
+  "branch": "integration/archive-first-course",
+  "path_base": "repository root",
+  "files": {
+    "lz13/.gitattributes": {
+      "bytes": 14,
+      "sha256": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9"
+    },
+    "lz13/evidence/audit.md": {
+      "bytes": 7627,
+      "sha256": "1fd29b16be81f0a606cd4669614a529a153ecdbfdae3c7831e03ab1343edbc52"
+    },
+    "lz13/evidence/baseline.md": {
+      "bytes": 803,
+      "sha256": "e4121e6b3bfd4fed3a1c4c3cabedf7e6496878e5d36b742f27457fae81f7185b"
+    },
+    "lz13/evidence/model-report.md": {
+      "bytes": 3065,
+      "sha256": "5ee7fca96156e61112ef6528f0c203ae7a1ae7b5b6eb1837399a8c52e09999a4"
+    },
+    "lz13/evidence/original-run/facts-1.json": {
+      "bytes": 1601,
+      "sha256": "57d1f2c834d699e0e76b1805c6b46dbfb901209093174853f3c27c7e6c47631e"
+    },
+    "lz13/evidence/original-run/facts-2.json": {
+      "bytes": 160,
+      "sha256": "8984d2133f7076370b0f7359a2a238c010c5f5d549162c4c2c8c7140ddf25a4a"
+    },
+    "lz13/evidence/original-run/ollama-1.json": {
+      "bytes": 6555,
+      "sha256": "1c15df9138e2ca8f4fde8db795498ed3f8ae0834bb40195f653a7256e2d95848"
+    },
+    "lz13/evidence/original-run/ollama-2.json": {
+      "bytes": 3354,
+      "sha256": "318eeeacc0015b834c07e8ac8ef81a991f77eed9b31bfaecade32d676eff8ede"
+    },
+    "lz13/evidence/original-run/report.md": {
+      "bytes": 3065,
+      "sha256": "5ee7fca96156e61112ef6528f0c203ae7a1ae7b5b6eb1837399a8c52e09999a4"
+    },
+    "lz13/evidence/original-run/run.json": {
+      "bytes": 58,
+      "sha256": "07102980dd59f06b4bc9511e89f86e7d35e2ba35af17eb508636e090b8a4f3dd"
+    },
+    "lz13/evidence/original-run/source.json": {
+      "bytes": 1409,
+      "sha256": "239a7e9f7fd57d16846e1b11cd7aa5032c2cf43ee7ac5569ba0231586a6ac51b"
+    },
+    "lz13/evidence/pulls.json": {
+      "bytes": 1410,
+      "sha256": "fbde2dd89c6f159ecfc842c66456fa6d6901302e3ee84beae06889461336b1c9"
+    },
+    "lz13/evidence/reproduced-facts/facts-1.json": {
+      "bytes": 1601,
+      "sha256": "57d1f2c834d699e0e76b1805c6b46dbfb901209093174853f3c27c7e6c47631e"
+    },
+    "lz13/evidence/reproduced-facts/facts-2.json": {
+      "bytes": 160,
+      "sha256": "8984d2133f7076370b0f7359a2a238c010c5f5d549162c4c2c8c7140ddf25a4a"
+    },
+    "lz13/evidence/reproduced-facts/report.md": {
+      "bytes": 2733,
+      "sha256": "c8372e2d7db0f551e0200e1d35c6856784cf02da57846135f9f69105d5d2b7fb"
+    },
+    "lz13/evidence/reproduced-facts/run.json": {
+      "bytes": 47,
+      "sha256": "05aafa70486f18b1e965082531b60aa52490c147ce10f98a91d258aa5d2e693c"
+    },
+    "lz13/evidence/reproduced-facts/source.json": {
+      "bytes": 1409,
+      "sha256": "239a7e9f7fd57d16846e1b11cd7aa5032c2cf43ee7ac5569ba0231586a6ac51b"
+    },
+    "lz13/evidence/verification-2026-12-01.md": {
+      "bytes": 4268,
+      "sha256": "17bf91afffc7f4893ad8b9cf744617805b314d7e8232447a18c5154fc2fe6c64"
+    },
+    "lz13/evidence/verified-report.md": {
+      "bytes": 3079,
+      "sha256": "986f525cf738eae012b5cdea5c25e59a4a78dcd71d57d64d699a55cbe5824be9"
+    },
+    "lz13/prompt.txt": {
+      "bytes": 885,
+      "sha256": "29fd643bfb367efc759d8b59341561bb1d9f227d1589ec2cd556fd7c5aa027cd"
+    },
+    "lz13/README.md": {
+      "bytes": 7190,
+      "sha256": "48db815c9ac49071f8c1a9a0bc0a50eebebe6a29285d26dc62b5cfaed5a55e00"
+    },
+    "lz13/report.py": {
+      "bytes": 6440,
+      "sha256": "0ddc78d8c49f1e3fa12fe31c7680695ffd4d2a2be2d11ba9f54a42487b64673c"
+    },
+    "lz13/review.py": {
+      "bytes": 2636,
+      "sha256": "e3d2b86ea3982f00a5055c9edeaa2ccbeca5543495235804d2fa74537eaa162e"
+    },
+    "lz13/team-instruction.md": {
+      "bytes": 6893,
+      "sha256": "f13f2f7b90e87ca571bcc4c399f155b355237017ab0b8af56a091df6dd9cf87e"
+    },
+    "lz13/test_report.py": {
+      "bytes": 1345,
+      "sha256": "d53ed0d0861b0203540a5b8be8cc97bb0f0d036b6d9c1b1a744518d5baafee2f"
+    },
+    "lz14/.gitattributes": {
+      "bytes": 52,
+      "sha256": "c6d9ae2d6c149874b155e6720bc4dcce0f0354b8f06639e8769c4ebc74933ddc"
+    },
+    "lz14/change-plan.md": {
+      "bytes": 6249,
+      "sha256": "b0755087692cd242d720f97e717b65090b3e6e6ad96c214d18bd70b0e677ff7a"
+    },
+    "lz14/dashboard.html": {
+      "bytes": 12075,
+      "sha256": "76c32b49b30f09d1bab3f9784f8cfa31170cc970fb6b745d9864f73a0535fbce"
+    },
+    "lz14/dashboard.py": {
+      "bytes": 10013,
+      "sha256": "63606de5c9fc9ff8a4dfab50be7c32e20a853afd8e4189b23c8b31c0c5b40b72"
+    },
+    "lz14/data/dashboard.json": {
+      "bytes": 17642,
+      "sha256": "0381266b5d8db18f42f1e6ed5ee38b8b97c7e6ed9c1f3d6138df067af004f648"
+    },
+    "lz14/data/flow.json": {
+      "bytes": 603,
+      "sha256": "47db4ac6700765ff52e1a5aaa3bffb15d1ea7ec01bbc2557e38b36c2d10f87fe"
+    },
+    "lz14/data/portfolio.json": {
+      "bytes": 7315,
+      "sha256": "364e36c8c626f6bfb2fde17e4da28f2e6eebd551059506635411f0a468f831d4"
+    },
+    "lz14/data/scenarios.json": {
+      "bytes": 2384,
+      "sha256": "4e87e957a4fbb469e6e6fecfd1e40d9dedc63425badbddcbf7da16ca937ba323"
+    },
+    "lz14/data/wsjf.csv": {
+      "bytes": 4718,
+      "sha256": "ab3e5cb468eefa067c1938149ac89cc6a3567d2fd6e6b27a0edce72489c78355"
+    },
+    "lz14/evidence/automation-run.json": {
+      "bytes": 708,
+      "sha256": "c2f31ffa5b585aed46721c6f155c713eb0726df56e370bfcba42e112c59e4758"
+    },
+    "lz14/evidence/current-issues.json": {
+      "bytes": 58908,
+      "sha256": "c03be7e536437a398da4aa44d9c91932330ce2b96f43a832169fc81fc40dab55"
+    },
+    "lz14/evidence/issue-comments.json": {
+      "bytes": 53181,
+      "sha256": "0dbfe2486511ff3955751d0918da1705cab7a67fdb7f8c8d01078866d09cc5fa"
+    },
+    "lz14/evidence/pr74.json": {
+      "bytes": 8875,
+      "sha256": "1a071394d5b69b2e782c10b6b843fcbc6c319f60952b519443a3b312a55e7801"
+    },
+    "lz14/LZ14-Kaspi-Store-Manager.docx": {
+      "bytes": 123681,
+      "sha256": "be276350602b5772dcb9268e1544ccca375d62b0e52f5af7d3498a7516346c7f"
+    },
+    "lz14/README.md": {
+      "bytes": 3690,
+      "sha256": "d4b002be53487844f985714b66cc6f517fbd3316ebae4747fc32778821c495e0"
+    },
+    "lz14/rebuild_flow.py": {
+      "bytes": 1678,
+      "sha256": "11f1e7601236dd2915b03f36234766f915309bfdf35082abb5d2a6631e0532da"
+    },
+    "lz14/requirements.txt": {
+      "bytes": 18,
+      "sha256": "745665b819c52e3f39f02dce334412b7591f4943b41ae59a12cf6869074dc167"
+    },
+    "lz14/sources/cfd-sprint1.png": {
+      "bytes": 38968,
+      "sha256": "61f9b22b0d6ab1dda010bfd8548603ce42ef01113ecbcae9637694a2e5ad1317"
+    },
+    "lz14/sources/cfd-sprint2.png": {
+      "bytes": 48713,
+      "sha256": "0fd9e0bf3b592bfb79d9ce2554a8b31125f5e684041873401a46e1d5180e7e18"
+    },
+    "lz14/sources/dora-metrics.json": {
+      "bytes": 899,
+      "sha256": "25b32cfb82a02e88b4b823917163844e597821840d84021bed8cd87fa39cbda1"
+    },
+    "lz14/sources/flow-raw.json": {
+      "bytes": 61261,
+      "sha256": "5fb491e35ad3d4ebbd2e701a5f337f7c83dc6cb47d2518460edb2af0477d691e"
+    },
+    "lz14/sources/flow-report.md": {
+      "bytes": 7823,
+      "sha256": "374ddcb90002999f8514d19c4138581fd57b217ee4e5d4612bec2ca27dfb0647"
+    },
+    "lz14/sources/flow_metrics.py": {
+      "bytes": 28023,
+      "sha256": "b1442784ea51bd9e25579ffb90399ae4342a03ae74f305a73dc07a4a970fd8b3"
+    },
+    "lz14/sponsor-roleplay.md": {
+      "bytes": 6173,
+      "sha256": "8c1bba378bc0af69b3a35dbcf7719b578a9269a5ab0b36ddf4329dff67674957"
+    },
+    "lz14/START_DASHBOARD.cmd": {
+      "bytes": 576,
+      "sha256": "bf49a52e295ac911cf5817517802086179f141ff696bdbf6de386e7e23766598"
+    },
+    "lz14/verification.md": {
+      "bytes": 2363,
+      "sha256": "660690292e68c3e9fb3d2b33cb375b5aa59de367fbcf3b6411479897d4dda4e6"
+    },
+    "lz14/wsjf-method.md": {
+      "bytes": 5029,
+      "sha256": "4979b3a880e0f34e37afad263fc8d953514763fe0e61097151da3fdfaeb6b952"
+    },
+    "lz14/WSJF.xlsx": {
+      "bytes": 10332,
+      "sha256": "557d4de7f0f39eb4548cd5f299ac356e1211c39ac19be6dc6ed846f42a98d870"
+    }
+  }
+}

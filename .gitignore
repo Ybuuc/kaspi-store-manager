@@ -30,3 +30,7 @@ dist/
 *.log
 /catalog.xml
 /ACTIVE*.xml
+
+private-timing/
+
+pm-output/
