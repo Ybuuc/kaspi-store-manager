@@ -171,7 +171,7 @@ def report(source, incidents, output):
               "lt": ("Lead time for changes", "hours, median"),
               "cfr": ("Change failure rate", "% of production deployments"),
               "mttr": ("Time to restore service", "hours, mean")}
-    for ax, (key, (title, unit)) in zip(axes.flat, labels.items()):
+    for ax, (key, (title, unit)) in zip(axes.flat, labels.items(), strict=False):
         metric = result["metrics"][key]
         ax.set_facecolor("#1e293b")
         ax.set_xticks([])

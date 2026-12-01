@@ -7,3 +7,15 @@ __pycache__/
 instance/
 dist/
 .ruff_cache/
+.env
+.env.*
+!.env.example
+*.sqlite3
+*.sqlite3-*
+pm-output/
+results-*
+private-timing/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml

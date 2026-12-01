@@ -17,8 +17,8 @@ import argparse
 import csv
 import hashlib
 import json
-import re
 import math
+import re
 import subprocess
 import sys
 import tempfile
@@ -242,7 +242,7 @@ def done_at(item):
 
 def dwell(item, now):
     """Әр баған бойынша өткізілген уақыт (күн)."""
-    d = {c: 0.0 for c in COLUMNS}
+    d = dict.fromkeys(COLUMNS, 0.0)
     ev = item["events"]
     for i, (ts, st) in enumerate(ev):
         nxt = ev[i + 1][0] if i + 1 < len(ev) else now
@@ -300,7 +300,7 @@ def sprint_metrics(items, start, end, now, limits):
         cum.append(counts)
         bands.append(band)
 
-    avg_wip = {c: mean([b[COLUMNS.index(c)] for b in bands]) for c in COLUMNS} if bands else {c: None for c in COLUMNS}
+    avg_wip = {c: mean([b[COLUMNS.index(c)] for b in bands]) for c in COLUMNS} if bands else dict.fromkeys(COLUMNS)
 
     # Done болған элементтер бойынша баған ішіндегі орташа уақыт
     avg_dwell = {}
@@ -394,7 +394,7 @@ def write_outputs(items, m1, m2, limits, out_dir, raw_path, raw_meta):
         with open(out_dir / f"cfd-sprint{label}.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["date"] + COLUMNS + [f"band_{c}" for c in COLUMNS])
-            for d, cu, b in zip(m["cfd_days"], m["cfd_cum"], m["cfd_bands"]):
+            for d, cu, b in zip(m["cfd_days"], m["cfd_cum"], m["cfd_bands"], strict=False):
                 w.writerow([d] + cu + b)
     png1 = plot_cfd(m1, out_dir / "cfd-sprint1.png", f"CFD — Спринт 1 ({m1['start']} … {m1['end']})")
     png2 = plot_cfd(m2, out_dir / "cfd-sprint2.png", f"CFD — Спринт 2 ({m2['start']} … {m2['end']})")
@@ -416,7 +416,7 @@ def write_outputs(items, m1, m2, limits, out_dir, raw_path, raw_meta):
     L.append(f"- Метрикаға алынған task-issue: {len(items)}; тақтадағы барлық issue: {len(raw_meta['items'])}")
     L.append("- Parent US, dependency және milestone карточкалары throughput, cycle time, CFD және WIP есебінен шығарылды; олар task-issue емес.")
     L.append(f"- Спринт 1: {m1['period']}; Спринт 2: {m2['period']}")
-    L.append(f"- WIP-лимиттер: " + ", ".join(f"{k} ≤ {v}" for k, v in limits.items()))
+    L.append("- WIP-лимиттер: " + ", ".join(f"{k} ≤ {v}" for k, v in limits.items()))
     L.append("- Анықтамалар: cycle time = In Progress бағанына алғаш кіруден Done-ға дейінгі күнтізбелік күн; "
              "throughput = спринт ішінде Done болған элемент саны; p85 = nearest-rank әдісі.\n")
 
@@ -530,7 +530,8 @@ def cmd_selftest(args):
     short_start, short_end = parse_window("2026-10-27T00:00+05:00..2026-11-01T15:00+05:00", timezone(timedelta(hours=5)))
     assert short_start.isoformat() == "2026-10-27T00:00:00+05:00"
     assert short_end.isoformat() == "2026-11-01T15:00:00+05:00"
-    approx = lambda a, b: abs(a - b) < 1e-9
+    def approx(a, b):
+        return abs(a - b) < 1e-9
     assert m1["throughput"] == 2 and m2["throughput"] == 2, (m1["throughput"], m2["throughput"])
     assert approx(m1["ct_mean"], 3.5) and approx(m1["ct_p85"], 5.0) and approx(m1["ct_median"], 3.5)
     assert approx(m2["ct_mean"], 3.5) and approx(m2["ct_p85"], 6.0) and approx(m2["ct_median"], 3.5)

@@ -1,0 +1,7 @@
+[run]
+branch = true
+source = app,migrations
+
+[report]
+fail_under = 70
+show_missing = true

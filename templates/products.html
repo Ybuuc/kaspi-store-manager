@@ -1,12 +1,15 @@
 {% extends 'base.html' %}
-{% block title %}Тауарлар · Kaspi Store Manager{% endblock %}
+{% block title %}Тауарлар · Kaspi Store Manager{% include 'pagination.html' %}
+{% endblock %}
 {% block content %}
 <h1>Тауарлар</h1>
 <p><a href="{{ url_for('product_new') }}">+ Жаңа тауар</a> · <a href="{{ url_for('product_archive') }}">Архив</a></p>
 <form method="get" action="{{ url_for('products') }}" class="search">
-  <label for="q">Атауы бойынша іздеу</label>
+  <label for="q">Атауы немесе SKU бойынша іздеу</label>
   <input id="q" name="q" value="{{ query }}" placeholder="Тауар атауы">
+  <label>Санат <input name="category" maxlength="100" value="{{ category }}"></label>
   <button type="submit">Іздеу</button>
+  <a href="{{ url_for('export_products', q=query, category=category) }}">CSV</a>
 </form>
 {% if products %}
 <div class="table-wrap"><table>
@@ -18,4 +21,5 @@
   </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<p class="empty">{% if query %}Сұрауға сәйкес тауар табылмады.{% else %}Әзірге тауарлар жоқ.{% endif %}</p>{% endif %}
+{% include 'pagination.html' %}
 {% endblock %}

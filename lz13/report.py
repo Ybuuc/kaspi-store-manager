@@ -102,7 +102,7 @@ def main():
             if not isinstance(paragraph, str) or not paragraph.strip():
                 raise ValueError("Ollama returned an empty or invalid summary")
             report += [paragraph, ""]
-        for row, item in zip(prs, facts["prs"]):
+        for row, item in zip(prs, facts["prs"], strict=False):
             n = item["number"]
             report.append(f"- [#{n}](https://github.com/{REPO}/pull/{n}) · "
                           f"{row['merged_at']} · {item['topic']}")

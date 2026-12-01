@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
-{% block title %}Тапсырыстар · Kaspi Store Manager{% endblock %}
+{% block title %}Тапсырыстар · Kaspi Store Manager{% include 'pagination.html' %}
+{% endblock %}
 {% block content %}
-<h1>Тапсырыстар</h1>
+<h1>Тапсырыстар</h1><p><a href="{{ url_for('order_new') }}">+ Жаңа оқу тапсырысы</a></p>
 <p>Kaspi интеграциясы әлі қосылмаған. Бұл бетте әзірге оқу деректері көрсетіледі.</p>
 <form method="get" action="{{ url_for('orders') }}" class="search">
   <label for="status">Статус бойынша сүзгі</label>
-  <input id="status" name="status" value="{{ status }}" placeholder="Статус">
+  <select id="status" name="status"><option value="">Барлығы</option>{% for value in transitions %}<option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ value }}</option>{% endfor %}</select>
   <button type="submit">Сүзу</button>
   {% if status %}<a href="{{ url_for('orders') }}">Тазарту</a>{% endif %}
 </form>
@@ -25,4 +26,5 @@
   </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<p class="empty">{% if status %}Осы статус бойынша тапсырыс табылмады.{% else %}Әзірге тапсырыстар жоқ.{% endif %}</p>{% endif %}
+{% include 'pagination.html' %}
 {% endblock %}

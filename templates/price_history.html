@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Баға тарихы · Kaspi Store Manager{% endblock %}
 {% block content %}
+<p>Ескі edit жазбаларының бастапқы мәтіні өзгерістер журналында сақталған; екіұшты мәндер баға ретінде түсіндірілмейді.</p>
 <a href="{{ url_for('product_detail', product_id=product['id']) }}">← {{ product['name'] }}</a>
 <section class="panel"><h1>Баға тарихы: {{ product['name'] }}</h1>
   {% if changes %}<table><thead><tr><th>Уақыты (UTC)</th><th>Пайдаланушы</th><th>Ескі баға</th><th>Жаңа баға</th></tr></thead><tbody>

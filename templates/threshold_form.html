@@ -7,7 +7,7 @@
   <form method="post" novalidate>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="threshold">Шек (дана)</label>
-    <input id="threshold" name="threshold" type="number" min="0" step="1" value="{{ request.form.get('threshold', product['low_stock_threshold'] if product['low_stock_threshold'] is not none else '') }}">
+    <input id="threshold" name="threshold" type="number" min="0" max="1000000" step="1" value="{{ request.form.get('threshold', product['low_stock_threshold'] if product['low_stock_threshold'] is not none else '') }}">
     <p>Қалдық шектен төмен болса, ескерту көрсетіледі. Бос қалдырсаңыз, ескерту өшіріледі.</p>
     <button type="submit">Сақтау</button>
   </form>

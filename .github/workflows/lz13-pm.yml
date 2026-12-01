@@ -17,7 +17,7 @@ jobs:
         image: ollama/ollama:0.6.8
         ports: ['11434:11434']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Load local model
         run: |
           curl -fsS --retry 6 --retry-connrefused http://localhost:11434/api/pull -d '{"name":"qwen2.5:1.5b","stream":false}' | tee /tmp/pull.json
@@ -27,7 +27,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           MODE: ${{ github.event_name == 'schedule' && 'week' || 'sprints' }}
         run: python3 lz13/report.py --mode "$MODE" --out pm-output
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: pm-digest
