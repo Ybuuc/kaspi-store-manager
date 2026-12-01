@@ -15,6 +15,7 @@ dist/
 pm-output/
 results-*
 private-timing/
-.coverage*
+.coverage
+.coverage.*
 htmlcov/
 coverage.xml

@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class RepositoryTests(unittest.TestCase):
     def test_d14_coverage_threshold_and_functional_tests_without_timing_gates(self):
-        config=(ROOT/'pyproject.toml').read_text(encoding='utf-8')
-        self.assertIn('[tool.coverage.report]',config)
+        config=(ROOT/'.coveragerc').read_text(encoding='utf-8')
+        self.assertIn('[report]',config)
         self.assertRegex(config,r'fail_under\s*=\s*70')
         tests=(ROOT/'tests/test_app.py').read_text(encoding='utf-8')
         self.assertNotRegex(tests,r'assertLess\(elapsed,')

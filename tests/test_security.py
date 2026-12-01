@@ -93,8 +93,8 @@ class SecurityTests(unittest.TestCase):
         now = int(time.time())
         with closing(sqlite3.connect(self.database)) as db, db:
             db.execute('UPDATE users SET failed_attempts=5,locked_until=?', (now - 1,))
-        token = self.token()
         with patch('app.time.time', return_value=now):
+            token = self.token()
             r = self.client.post('/login', data={'username':'Admin','password':'wrong','csrf_token':token})
         self.assertEqual(r.status_code, 400)
         self.assertEqual(self.scalar('SELECT locked_until FROM users'), 0)
@@ -102,15 +102,16 @@ class SecurityTests(unittest.TestCase):
 
     def test_a4_ip_limit_and_expiry_do_not_lock_other_ips(self):
         now = int(time.time())
-        token = self.token()
         with patch('app.time.time', return_value=now):
+            # Freeze before issuing a cookie; a later freeze can make its signature future-dated.
+            token = self.token()
             for _ in range(5):
                 self.client.post('/login', data={'username':'Admin','password':'wrong','csrf_token':token})
             self.assertEqual(self.login().status_code, 400)
             other = self.client.post('/login', data={'username':'Admin','password':'long-correct-password','csrf_token':token},
                                      environ_overrides={'REMOTE_ADDR':'192.0.2.2'})
             self.assertEqual(other.status_code,302)
-        self.post('/logout')
+            self.post('/logout')
         with patch('app.time.time', return_value=now + 901):
             self.assertEqual(self.login().status_code,302)
 
