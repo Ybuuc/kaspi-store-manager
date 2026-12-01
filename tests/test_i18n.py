@@ -47,7 +47,7 @@ class LanguageTests(unittest.TestCase):
         self.assertIn('<html lang="kk">',text)
         self.assertIn('<h1>Тауарлар мен қалдықтар</h1>',text)
         self.assertIn('>Товары и остатки</a>',text)  # Real product name is never translated.
-        self.assertIn('Kaspi тапсырыстары',text)
+        self.assertIn('>Тапсырыстар</a>',text)
         self.assertIn('Қойма және сатып алу есебі',text)
         self.client.post('/management/logout')
         page=self.client.get('/management/login')

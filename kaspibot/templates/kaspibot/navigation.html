@@ -6,10 +6,10 @@
   <div class="sidebar-heading"><span class="brand"><span class="brand-badge">KS</span>Kaspi Stock</span><button type="button" class="icon-button" id="closeSidebar" aria-label="{{ _("Закрыть меню") }}">×</button></div>
   <nav aria-label="{{ _("Основные разделы") }}" class="sidebar-links">
     <p class="sidebar-group">{{ _("Магазин") }}</p>
-    {{ navlink('kaspibot.products',_('Товары и остатки')) }}
+    {{ navlink('kaspibot.products',_('Управление товарами')) }}
     {% if g.user['role']=='admin' %}
     {{ navlink('kaspibot_catalog.catalog',_('XML-каталог')) }}
-    {{ navlink('kaspibot.orders_page',_('Заказы Kaspi')) }}
+    {{ navlink('kaspibot.orders_page',_('Заказы')) }}
     {{ navlink('kaspibot.attention',_('Требует внимания')) }}
     {% endif %}
     <p class="sidebar-group">{{ _("Учёт склада") }}</p>
@@ -26,7 +26,7 @@
     {{ navlink('kaspibot.report',_('Отчёт Kaspi')) }}
     {{ navlink('kaspibot.chat_page',_('Помощник')) }}
     {{ navlink('management.audit_report',_('Журнал изменений')) }}
-    {{ navlink('management.admin_dashboard',_('Сотрудники')) }}
+    {{ navlink('management.admin_dashboard',_('Пользователи')) }}
     {% endif %}
     {% if config.DEMO_MODE %}
     <p class="sidebar-group">{{ _("Учебный режим") }}</p>
