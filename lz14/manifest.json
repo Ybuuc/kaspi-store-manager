@@ -157,12 +157,12 @@
       "sha256": "1a071394d5b69b2e782c10b6b843fcbc6c319f60952b519443a3b312a55e7801"
     },
     "lz14/LZ14-Kaspi-Store-Manager.docx": {
-      "bytes": 123681,
-      "sha256": "be276350602b5772dcb9268e1544ccca375d62b0e52f5af7d3498a7516346c7f"
+      "bytes": 48579,
+      "sha256": "ce6194c7cae4cfc7f73c57940f8d7cdd5e9d0b2889762d91cd23151a0505a8b6"
     },
     "lz14/README.md": {
-      "bytes": 3690,
-      "sha256": "d4b002be53487844f985714b66cc6f517fbd3316ebae4747fc32778821c495e0"
+      "bytes": 3750,
+      "sha256": "ba3523584ac938165eda68f7e0677793217d3c48d50dbd47ce536a19162d7959"
     },
     "lz14/rebuild_flow.py": {
       "bytes": 1678,
@@ -205,8 +205,8 @@
       "sha256": "bf49a52e295ac911cf5817517802086179f141ff696bdbf6de386e7e23766598"
     },
     "lz14/verification.md": {
-      "bytes": 2363,
-      "sha256": "660690292e68c3e9fb3d2b33cb375b5aa59de367fbcf3b6411479897d4dda4e6"
+      "bytes": 3036,
+      "sha256": "b872fbdce4ed7b52b45650676cfbeda787311218839883b7455a61ef33f6ccbd"
     },
     "lz14/wsjf-method.md": {
       "bytes": 5029,
