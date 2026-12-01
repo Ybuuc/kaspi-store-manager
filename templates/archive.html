@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
-{% block title %}Тауарлар архиві · Kaspi Store Manager{% endblock %}
+{% block title %}Тауарлар архиві · Kaspi Store Manager{% include 'pagination.html' %}
+{% endblock %}
 {% block content %}
+<form method="get"><label>Атауы / SKU <input name="q" value="{{ query }}" maxlength="200"></label><label>Санат <input name="category" value="{{ category }}" maxlength="100"></label><button>Іздеу</button><a href="{{ url_for('export_products', archived=1, q=query, category=category) }}">CSV</a></form>
 <h1>Тауарлар архиві</h1>
 <p><a href="{{ url_for('products') }}">← Тауарлар тізімі</a></p>
 {% if products %}
@@ -16,4 +18,5 @@
   </tr>{% endfor %}</tbody>
 </table></div>
 {% else %}<p class="empty">Архивте тауарлар жоқ.</p>{% endif %}
+{% include 'pagination.html' %}
 {% endblock %}

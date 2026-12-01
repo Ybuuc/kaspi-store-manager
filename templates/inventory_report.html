@@ -6,5 +6,7 @@
   <dl><dt>Жалпы тауар саны</dt><dd>{{ summary['total_products'] }}</dd>
   <dt>Төмен қалдықтағы тауарлар саны</dt><dd>{{ summary['low_stock_count'] }}</dd></dl>
   <p>Төмен қалдық — тауар қалдығы оған орнатылған жеке шектен аз. Шегі орнатылмаған тауар бұл санға кірмейді.</p>
+{% if low %}<table><thead><tr><th>Тауар</th><th>SKU</th><th>Қалдық</th><th>Шек</th></tr></thead><tbody>
+{% for product in low %}<tr><td>{{ product['name'] }}</td><td>{{ product['sku'] }}</td><td>{{ product['stock'] }}</td><td>{{ product['low_stock_threshold'] }}</td></tr>{% endfor %}</tbody></table>{% endif %}
 </section>
 {% endblock %}

@@ -1,0 +1,16 @@
+.git
+.venv
+.env
+.env.*
+instance
+*.sqlite3
+*.sqlite3-*
+dist
+scan
+private-timing
+pm-output
+results-*
+__pycache__
+.coverage*
+work
+outputs

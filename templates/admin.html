@@ -18,5 +18,11 @@
   </td></tr>
   {% endfor %}
   </tbody></table>
+<h2>Пайдаланушы қосу</h2><form method="post" action="{{ url_for('user_new') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Логин <input name="username" maxlength="64" autocomplete="off" required></label>
+<label>Құпиясөз <input name="password" type="password" minlength="15" maxlength="128" autocomplete="new-password" required></label><button>Қосу</button></form>
+<h2>Белсенділік</h2>{% for user in users %}{% if user['id'] != g.user['id'] %}
+<form method="post" action="{{ url_for('user_active', user_id=user['id']) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<span>{{ user['username'] }}</span><input type="hidden" name="active" value="{{ 0 if user['active'] else 1 }}"><button>{{ 'Өшіру' if user['active'] else 'Қосу' }}</button></form>{% endif %}{% endfor %}
 </section>
 {% endblock %}

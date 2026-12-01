@@ -1,0 +1,5 @@
+<nav aria-label="Беттер">
+{% if page > 1 %}<a href="{{ url_for(request.endpoint, **dict(request.args, page=page-1)) }}">← Алдыңғы бет</a>{% endif %}
+<span>{{ page }}</span>
+{% if has_next %}<a href="{{ url_for(request.endpoint, **dict(request.args, page=page+1)) }}">Келесі бет →</a>{% endif %}
+</nav>

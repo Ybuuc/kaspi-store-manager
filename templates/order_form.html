@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}<h1>Жаңа оқу тапсырысы</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Тауар ID <input name="product_id" type="number" min="1" required></label>
+<label>Саны <input name="quantity" type="number" min="1" max="1000000" required></label><button>Қосу</button></form>{% endblock %}
