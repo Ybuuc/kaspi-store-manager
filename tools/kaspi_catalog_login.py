@@ -2,6 +2,7 @@
 """Interactive local Kaspi login. Passwords/SMS are entered by the operator only."""
 import json
 import secrets
+import re
 from contextlib import contextmanager
 import sqlite3
 import sys
@@ -12,12 +13,12 @@ from datetime import datetime, timezone
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from playwright.sync_api import sync_playwright, Error as BrowserError
+from playwright.sync_api import sync_playwright, Error as BrowserError, TimeoutError as BrowserTimeout
 from sqlalchemy.exc import SQLAlchemyError
 from tools.setup_local_catalog import provision
 from kaspibot.services.catalog_source import atomic_write, refresh_source
 from kaspibot.services.cabinet_session import save_session
-from kaspibot.services.cabinet_export import export_from_page, ExportError, CABINET
+from kaspibot.services.cabinet_export import export_from_page, ExportError, CABINET, is_closed_error
 from kaspibot.services.catalog_download import download_xml
 from kaspibot.services.seller_catalog import import_xml
 from kaspibot.models import db
@@ -31,18 +32,36 @@ def progress(state, message, **values):
     print(message, flush=True)
 
 
+def browser_failure(error):
+    """Expose only a category/code; browser messages may contain session URLs."""
+    if isinstance(error, BrowserTimeout):
+        return ExportError('время загрузки страницы истекло; проверьте доступ к кабинету в Chrome.', 'timeout')
+    if is_closed_error(error):
+        return ExportError('окно браузера закрыто до завершения входа или выгрузки.', 'interrupted')
+    code = re.search(r'\bERR_[A-Z_]+\b', str(error))
+    if code:
+        return ExportError('ошибка подключения Chrome (' + code[0] + '); проверьте соединение с Kaspi.', 'network_error')
+    return ExportError('ошибка браузера при загрузке кабинета; проверьте локальный файл login-diagnostics.json.', 'failed')
+
+
 def wait_for_merchant(page, merchant, diagnostics, timeout=600):
     """A verified shop header proves login on any landing page, including orders."""
-    import re
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         failure = diagnostics.failure()
         if failure is not None and failure.code != 'needs_login':
             raise failure
-        if any(header.is_visible() for header in page.get_by_text('ID - ' + merchant, exact=True).all()):
-            return
-        if any(header.is_visible() for header in page.get_by_text(re.compile(r'^ID\s*-\s*\d+$'), exact=True).all()):
-            raise ExportError('вход выполнен в другой магазин; сессия не применяется.', 'wrong_merchant')
+        try:
+            if any(header.is_visible() for header in page.get_by_text('ID - ' + merchant, exact=True).all()):
+                return
+            if any(header.is_visible() for header in page.get_by_text(re.compile(r'^ID\s*-\s*\d+$'), exact=True).all()):
+                raise ExportError('вход выполнен в другой магазин; сессия не применяется.', 'wrong_merchant')
+        except BrowserError as error:
+            # SSO redirects invalidate the old DOM context while a locator is read.
+            transient = ('Execution context was destroyed', 'Cannot find context with specified id',
+                         'Frame was detached', 'Execution context is not available in detached frame')
+            if not any(marker in str(error) for marker in transient):
+                raise
         page.wait_for_timeout(1000)
     failure = diagnostics.failure()
     if failure is not None:
@@ -90,21 +109,24 @@ def main():
     if not merchant.isascii() or not merchant.isdigit():
         raise ExportError('укажите числовой KASPI_CATALOG_MERCHANT_ID для вашего магазина.')
     session_file = private/'kaspi-session.json'
+    from kaspibot.services.cabinet_diagnostics import CabinetDiagnostics
+    diagnostics = CabinetDiagnostics()
     with export_lease(app), sync_playwright() as runtime:
-        browser = runtime.chromium.launch(channel='chrome', headless=False)
+        browser = None
         try:
+            browser = runtime.chromium.launch(channel='chrome', headless=False)
             options = dict(accept_downloads=True, viewport={'width':1366,'height':900}, ignore_https_errors=False)
             if session_file.is_file():
                 options['storage_state'] = str(session_file)
             context = browser.new_context(**options)
             context.set_default_timeout(10000)
             page = context.new_page()
-            from kaspibot.services.cabinet_diagnostics import CabinetDiagnostics
-            diagnostics = CabinetDiagnostics()
             page.on('response', diagnostics.response)
             page.on('requestfailed', diagnostics.request_failed)
             progress('waiting_login', 'Войдите в открытом отдельном окне Kaspi. Пароль и SMS вводите только там.')
+            page.on('pageerror', diagnostics.script_error)
             page.goto(CABINET, wait_until='commit', timeout=30000)
+            diagnostics.mark('navigation_committed')
             try:
                 wait_for_merchant(page, merchant, diagnostics)
             except ExportError as error:
@@ -113,6 +135,7 @@ def main():
                     with app.app_context():
                         schedule.defer('xml', header=error.retry_after)
                 raise
+            diagnostics.mark('merchant_verified')
             # Preserve a verified login even if the next navigation/export fails.
             save_session(context, session_file)
             progress('authenticated', 'Сессия своего магазина сохранена. Проверяется XML-выгрузка.')
@@ -120,8 +143,13 @@ def main():
                 try:
                     from kaspibot.services import sync_schedule as schedule
                     schedule.put('xml',state='running',message='Проверка выгрузки после входа.')
+                    # export_from_page owns these listeners during export.
+                    for event, listener in (('response', diagnostics.response),
+                                            ('requestfailed', diagnostics.request_failed),
+                                            ('pageerror', diagnostics.script_error)):
+                        page.remove_listener(event, listener)
                     content = export_from_page(context, page, merchant,
-                        on_authenticated=lambda:save_session(context,session_file))
+                        on_authenticated=lambda:save_session(context,session_file), diagnostics=diagnostics)
                     save_session(context,session_file)
                 except ExportError as error:
                     if error.code=='rate_limited':
@@ -145,8 +173,28 @@ def main():
                 db.engine.dispose()
             progress('ready', 'Свежий XML получен, опубликован через HTTPS и импортирован.',
                      offers=result['offers'], duplicate=result['duplicate'])
+        except BrowserError as error:
+            raise browser_failure(error) from None
         finally:
-            browser.close()
+            diagnostics.save(private / 'login-diagnostics.json')
+            failed = sys.exc_info()[0] is not None
+            try:
+                if 'context' in locals():
+                    try:
+                        context.unroute_all(behavior='wait')
+                        context.close()
+                    except BrowserError as error:
+                        if not failed and not is_closed_error(error):
+                            raise browser_failure(error) from None
+            finally:
+                failed = failed or sys.exc_info()[0] is not None
+                try:
+                    if browser is not None:
+                        browser.close()
+                except BrowserError as error:
+                    if not failed and not is_closed_error(error):
+                        raise browser_failure(error) from None
+
 
 
 if __name__ == '__main__':
@@ -155,7 +203,11 @@ if __name__ == '__main__':
     except ExportError as error:
         progress(error.code, str(error))
         sys.exit(1)
-    except (BrowserError, OSError, ValueError, SQLAlchemyError):
+    except BrowserError as error:
+        failure = browser_failure(error)
+        progress(failure.code, str(failure))
+        sys.exit(1)
+    except (OSError, ValueError, SQLAlchemyError):
         progress('failed', 'Не удалось завершить локальный вход или экспорт. Прежние данные сохранены.')
         sys.exit(1)
 
