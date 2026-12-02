@@ -37,10 +37,15 @@ def parse_xml(content):
     if tag(root) != 'kaspi_catalog':
         raise ValueError('Ожидается kaspi_catalog')
     source_date = root.attrib.get('date', '')
-    try:
-        datetime.strptime(source_date, '%Y-%m-%d %H:%M')
-    except ValueError:
-        raise ValueError('В XML отсутствует дата снимка YYYY-MM-DD HH:MM') from None
+    for date_format in ('%Y-%m-%d %H:%M', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d %H:%M:%S'):
+        try:
+            parsed_date = datetime.strptime(source_date, date_format)
+            source_date = parsed_date.strftime('%Y-%m-%d %H:%M')
+            break
+        except ValueError:
+            continue
+    else:
+        raise ValueError('В XML отсутствует дата снимка YYYY-MM-DD HH:MM или YYYY-MM-DDTHH:MM:SS') from None
     merchant = next((n.text.strip() for n in root if tag(n) == 'merchantid' and n.text), '')
     if not merchant:
         raise ValueError('В XML отсутствует merchantid')

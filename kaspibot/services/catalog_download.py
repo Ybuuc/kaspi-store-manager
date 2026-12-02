@@ -51,6 +51,11 @@ class PinnedAddressAdapter(HTTPAdapter):
         self.hostname = hostname
         super().__init__(max_retries=0)
 
+    def add_headers(self, request, **kwargs):
+        super().add_headers(request, **kwargs)
+        # IP pinning must preserve HTTP virtual hosting as well as TLS SNI.
+        request.headers['Host'] = urlsplit(request.url).netloc
+
     def get_connection_with_tls_context(self, request, verify, proxies=None, cert=None):
         host, options = self.build_connection_pool_key_attributes(request, verify, cert)
         host['host'] = self.address
@@ -93,7 +98,7 @@ def download_xml(url, *, allow_local=False, ca_bundle=None):
                     raise CatalogDownloadError('HTTPS: XML-прайс больше 16 МБ; прежний каталог сохранён.')
                 data = bytearray()
                 for chunk in response.iter_content(chunk_size=65536):
-                    if time.monotonic() - start > 60:
+                    if time.monotonic() - start > 180:
                         raise CatalogDownloadError('Сеть: истекло время загрузки; прежний каталог сохранён.')
                     data.extend(chunk)
                     if len(data) > limit:

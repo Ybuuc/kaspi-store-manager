@@ -65,6 +65,24 @@ class LocalTLS(unittest.TestCase):
             response = session.get(self.url.replace('127.0.0.1', 'localhost'), verify=str(self.folder/'ca.pem'), timeout=3)
             self.assertEqual(response.content, xml())
 
+    def test_ip_pinning_preserves_virtual_host_with_original_port(self):
+        base = self.server.RequestHandlerClass
+        expected = 'localhost:' + str(self.server.server_port)
+
+        class VirtualHost(base):
+            def do_GET(self):
+                if self.headers.get('Host') != expected:
+                    self.send_error(404)
+                    return
+                super().do_GET()
+
+        url = self.url.replace('127.0.0.1', 'localhost')
+        address = [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.1', self.server.server_port))]
+        with patch.object(self.server, 'RequestHandlerClass', VirtualHost), \
+                patch('kaspibot.services.catalog_download.validate_url', return_value=(urlsplit(url), True)), \
+                patch('kaspibot.services.catalog_download.socket.getaddrinfo', return_value=address):
+            self.assertEqual(download_xml(url, allow_local=True, ca_bundle=self.folder / 'ca.pem'), xml())
+
     def test_server_never_exposes_project_or_accepts_writes(self):
         with requests.Session() as session:
             session.trust_env = False

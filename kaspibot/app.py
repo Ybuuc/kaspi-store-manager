@@ -2,7 +2,6 @@
 from kaspibot.models import KaspiOrderSync
 from datetime import datetime, date, time
 from io import BytesIO
-from kaspibot.services.chatbot_tools import top_profit_product_last_week, summary_numbers
 import json
 import openpyxl
 from flask import (
@@ -23,31 +22,11 @@ from kaspibot.services.excel_import import read_alias_counts_from_excel, file_ha
 
 
 # --- AI Chatbot (Gemini) ---
-import os
-from google import genai
-from google.genai import types
 from kaspibot.services.parser_routes import parser_bp
 from kaspibot.services.parser_integration import latest_observations
 
 bp = Blueprint('kaspibot', __name__, template_folder='templates')
 bp.register_blueprint(parser_bp)
-
-def _get_gemini_client() -> genai.Client:
-    """Server-side Gemini client. Requires GEMINI_API_KEY (or GOOGLE_API_KEY) env var."""
-    # Client will also auto-pick GEMINI_API_KEY/GOOGLE_API_KEY from environment.
-    return genai.Client()
-
-
-CHATBOT_INSTRUCTIONS = os.environ.get(
-    "CHATBOT_INSTRUCTIONS",
-    """You are a helpful assistant inside the Kazpi Stock MVP web app.
-Answer briefly and practically. If the user asks about the app, explain what to click and what it does.
-Language: use the same language as the user (Kazakh/Russian).
-""",
-)
-
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-
 
 # ----------------------
 # Utils
@@ -2616,96 +2595,38 @@ def api_onway():
 # ======================
 # AI CHATBOT
 # ======================
-@bp.route("/chat")
+@bp.route('/chat')
 def chat_page():
-    """Chat UI page."""
-    return render_template("kaspibot/chat.html")
+    from kaspibot.services.management_assistant import provider_status
+    from kaspibot.i18n import translate as t
+    prompts = [t('Что проверить в магазине сегодня?'), t('Какие товары нужно заказать?'),
+               t('Почему XML не обновляется?'), t('Как оценить прибыль магазина?')]
+    return render_template('kaspibot/chat.html', provider=provider_status(), prompts=prompts)
 
-@bp.route("/api/chat", methods=["POST"])
+
+@bp.route('/api/chat', methods=['POST'])
 def api_chat():
-    data = request.get_json(silent=True) or {}
-    msg = (data.get("message") or "").strip()
-    if not msg:
-        return jsonify({"error": "Empty message"}), 400
-
+    from kaspibot.services.management_assistant import answer
     from kaspibot.services.assistant_reference import local_reference
-    reference = local_reference(msg)
-    if reference:
-        return jsonify(reference)
-
-    msg_lower = msg.lower()
-    if not current_app.config['DEMO_MODE'] and any(term in msg_lower for term in ('склад','summary','қорытынды','айналым','пайда')):
-        return jsonify(reply='Данные физического склада, закупка и чистая прибыль пока не сверены с кабинетом. Откройте отчёт Kaspi: там только прочитанные из API заказы, без расчётной прибыли и подставленных остатков.', mode='local_reference')
-
-    # ✅ 1) Нақты DB сұрақтарын ұстаймыз (AI-сыз, нақты жауап)
-    if ("алдыңғы апта" in msg_lower or "өткен апта" in msg_lower) and ("ең көп" in msg_lower) and ("пайда" in msg_lower):
-        best = top_profit_product_last_week()
-        if not best:
-            return jsonify({"reply": "Өткен апта бойынша сатылым деректері табылмады (SALE жоқ)."}), 200
-
-        return jsonify({
-            "reply": f"Өткен апта ({best.start} — {best.end}) ең көп пайда әкелген карточка: **{best.name}**.\nТаза пайда: **{best.profit} тг**."
-        }), 200
-
-    if ("қорытынды" in msg_lower or "summary" in msg_lower or "айналым" in msg_lower or "склад" in msg_lower):
-        s = summary_numbers()
-        return jsonify({
-            "reply": (
-                f"Қысқаша қорытынды:\n"
-                f"- Склад сомасы: **{s['stockTotal']} тг**\n"
-                f"- Келе жатыр: **{s['incomingTotal']} тг**\n"
-                f"- Жолда: **{s['onwayTotal']} тг**\n"
-                f"- Жалпы айналым: **{s['turnoverTotal']} тг**"
-            )
-        }), 200
-
-    # ✅ 2) Басқа сұрақтар — Gemini-ге (жалпы көмек/инструкция)
-    provider = os.environ.get('AI_PROVIDER', 'off')
-    if provider == 'ollama':
-        import requests
-        model = os.environ.get('OLLAMA_MODEL', '')
-        if not model:
-            return jsonify(error='Set OLLAMA_MODEL for an installed local model'), 503
-        try:
-            response = requests.post(os.environ.get('OLLAMA_BASE_URL', 'http://127.0.0.1:11434').rstrip('/') + '/api/generate',
-                                     json=dict(model=model, stream=False, prompt=CHATBOT_INSTRUCTIONS + '\n' + msg), timeout=60)
-            response.raise_for_status()
-            return jsonify(reply=response.json()['response'], mode='ai_ollama')
-        except requests.RequestException:
-            return jsonify(error='Local Ollama is unavailable; use the reference help'), 503
-    if provider != 'gemini':
-        return jsonify(error='Local help has no answer. AI is disabled; configure a free local model if needed.'), 503
-    if not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
-        return jsonify({"error": "Server is not configured: set GEMINI_API_KEY env var"}), 500
-
-    try:
-        client = _get_gemini_client()
-        resp = client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=msg,
-            config=types.GenerateContentConfig(
-                system_instruction=CHATBOT_INSTRUCTIONS,
-                max_output_tokens=1200,
-                temperature=0.6,
-            ),
-        )
-
-        # толығырақ жинау (үзіліп қалмау үшін)
-        text = (getattr(resp, "text", None) or "").strip()
-        parts = []
-        if getattr(resp, "candidates", None):
-            for cand in resp.candidates:
-                content = getattr(cand, "content", None)
-                if content and getattr(content, "parts", None):
-                    for p in content.parts:
-                        t = getattr(p, "text", None)
-                        if t:
-                            parts.append(t)
-        joined = "".join(parts).strip()
-        if len(joined) > len(text):
-            text = joined
-
-        return jsonify({"reply": text or "(empty reply)", "mode": "ai_gemini"})
-    except Exception as e:
-        return jsonify({"error": f"AI request failed: {e}"}), 500
-
+    from kaspibot.i18n import language, translate as t
+    if request.content_length and request.content_length > 32768:
+        return jsonify(error=t('Сообщение слишком большое.')), 413
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get('message'), str):
+        return jsonify(error=t('Введите вопрос текстом.')), 400
+    message = data['message'].strip()
+    if not message or len(message) > 2000:
+        return jsonify(error=t('Вопрос должен содержать от 1 до 2000 символов.')), 400
+    history = data.get('history', [])
+    if not isinstance(history, list) or len(history) > 12:
+        return jsonify(error=t('Некорректная история диалога.')), 400
+    for item in history:
+        if not isinstance(item, dict) or item.get('role') not in ('user', 'assistant') or not isinstance(item.get('text'), str):
+            return jsonify(error=t('Некорректная история диалога.')), 400
+    history = [dict(role=i['role'], text=i['text'][:1500], mode=i.get('mode') if i.get('mode') == 'ai_gemini' else None) for i in history[-8:]]
+    if any(term in message.casefold() for term in ('как изменить', 'где найти', 'как загрузить', 'қалай')):
+        reference = local_reference(message)
+        if reference:
+            return jsonify(reference)
+    selected = 'kk' if any(c in message for c in 'әғқңөұүһіӘҒҚҢӨҰҮҺІ') else language()
+    return jsonify(answer(message, history, selected))

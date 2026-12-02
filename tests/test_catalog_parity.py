@@ -28,6 +28,12 @@ class CatalogParityTests(unittest.TestCase):
         self.client = self.app.test_client()
         self.client.post('/management/login', data={'username': 'admin', 'password': 'fixture-password'})
 
+    def tearDown(self):
+        # Dispose pooled SQLite handles before TemporaryDirectory cleanup on Windows.
+        with self.app.app_context():
+            db.session.remove()
+            db.engine.dispose()
+
     def test_snapshot_shows_exact_skus_and_does_not_delete_local_records(self):
         with self.app.app_context():
             import_xml(xml(sku='OLD-XML', date='2026-11-27 17:00'))

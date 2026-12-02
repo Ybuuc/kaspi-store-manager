@@ -4,9 +4,24 @@
   const backdrop=document.getElementById('sidebarBackdrop');
   const closeButton=document.getElementById('closeSidebar');
   const resizer=document.getElementById('sidebarResizer');
-  const links=panel?.querySelector('.sidebar-links');
   if(!toggle || !panel) return;
   const isMobile=()=>window.matchMedia('(max-width:1199px)').matches;
+  const links = panel.querySelector('.sidebar-links');
+  const scrollKey = 'ksm.navScroll';
+  function saveScroll() {
+    if (links && !panel.hidden) {try {sessionStorage.setItem(scrollKey, String(links.scrollTop));} catch(_) {}}
+  }
+  function restoreScroll() {
+    if (!links || panel.hidden) return;
+    try {
+      const value = Number(sessionStorage.getItem(scrollKey));
+      if (Number.isFinite(value) && value >= 0) links.scrollTop = value;
+    } catch(_) {}
+  }
+  links?.addEventListener('scroll', saveScroll, {passive:true});
+  links?.addEventListener('click', saveScroll, true);
+  window.addEventListener('pagehide', saveScroll);
+  window.addEventListener('pageshow', restoreScroll);
   const minWidth=240,maxWidth=480,defaultWidth=272;
   let width=defaultWidth,drag=null,frame=0;
   function setWidth(value,save=false) {
@@ -24,25 +39,16 @@
     document.body.classList.remove('nav-resizing');
     if(resizer.hasPointerCapture(pointer)) resizer.releasePointerCapture(pointer);
   }
-  function saveScroll() {
-    if(!links || panel.hidden) return;
-    try { sessionStorage.setItem('ksm.navScroll',String(links.scrollTop)); } catch(_) {}
-  }
-  function restoreScroll() {
-    if(!links) return;
-    try { links.scrollTop=Number(sessionStorage.getItem('ksm.navScroll')) || 0; } catch(_) {}
-  }
-  links?.addEventListener('scroll',saveScroll,{passive:true});
-  window.addEventListener('pagehide',saveScroll);
   function setOpen(open,focus=true) {
     if(!open) finishResize();
+    if (!open) saveScroll();
     panel.hidden=!open;
     backdrop.hidden=!open;
     document.body.classList.toggle('nav-open',open);
-    if(open) restoreScroll();
     toggle.setAttribute('aria-expanded',String(open));
     toggle.setAttribute('aria-label',open?window.KSMi18n.t('Закрыть меню'):window.KSMi18n.t('Открыть меню'));
-    if(focus) (open?closeButton:toggle).focus();
+    if(open) requestAnimationFrame(restoreScroll);
+    if(focus) (open?closeButton:toggle).focus({preventScroll:true});
     if(!isMobile()) { try { localStorage.setItem('ksm.navOpen',String(open)); } catch(_) {} }
   }
   try {
@@ -50,6 +56,7 @@
     if(saved && Number.isFinite(Number(saved))) width=Number(saved);
   } catch(_) {}
   setWidth(width);
+  requestAnimationFrame(restoreScroll);
   resizer?.addEventListener('pointerdown',event=>{
     if(isMobile() || event.button!==0) return;
     event.preventDefault();
@@ -77,11 +84,7 @@
   toggle.addEventListener('click',()=>setOpen(panel.hidden));
   closeButton.addEventListener('click',()=>setOpen(false));
   backdrop.addEventListener('click',()=>setOpen(false));
-  panel.addEventListener('click',event=>{
-    if(!event.target.closest('a')) return;
-    saveScroll();
-    if(isMobile()) setOpen(false,false);
-  });
+  panel.addEventListener('click',event=>{if(isMobile() && event.target.closest('a')) setOpen(false,false);});
   document.addEventListener('keydown',event=>{
     if(panel.hidden) return;
     if(event.key==='Escape') {event.preventDefault();setOpen(false);}

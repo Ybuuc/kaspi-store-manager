@@ -14,6 +14,11 @@ it is not an export to the application, and this implementation does not change 
 
 ## Local setup
 
+Если у магазина уже есть готовая прямая HTTPS-ссылка на XML, используйте
+режим прямого источника: `KASPI_CATALOG_EXPORT=0` и `KASPI_CATALOG_URL` с этим
+адресом. Для него кабинет и сохранённая сессия не нужны. Инструкция:
+[Журнал, помощник и прямой XML](management-workspace.md).
+
 Use the existing Google Chrome installation (Playwright `channel=chrome`), without
 installing a second Chromium distribution. The legacy snapshot mode starts and
 closes one browser per export. For simultaneous manual work and XML, use the

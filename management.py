@@ -634,18 +634,40 @@ def init_management(app):
             page = int(request.args.get("page", "1"))
         except ValueError:
             abort(400, description="Бет нөмірі дұрыс емес.")
-        if page < 1:
+        if page < 1 or page > 1000000:
             abort(400, description="Бет нөмірі дұрыс емес.")
-        total = db().execute("SELECT COUNT(*) FROM audit_log").fetchone()[0]
-        rows = db().execute("""
-            SELECT audit_log.action, audit_log.old_value, audit_log.new_value,
-                   audit_log.occurred_at, products.name, products.sku, users.username
-            FROM audit_log JOIN products ON products.id = audit_log.product_id
-                           JOIN users ON users.id = audit_log.actor_id
-            ORDER BY audit_log.occurred_at DESC, audit_log.id DESC
-            LIMIT 50 OFFSET ?
-        """, ((page - 1) * 50,)).fetchall()
-        return render_template("audit_report.html", entries=rows, page=page, has_next=page * 50 < total)
+        from kaspibot.services.audit_view import ACTION_LABELS, present
+        filters = {key: request.args.get(key, '').strip() for key in ('q', 'action', 'start', 'end')}
+        if len(filters['q']) > 100 or (filters['action'] and filters['action'] not in ACTION_LABELS):
+            abort(400)
+        clauses, params = [], []
+        if filters['q']:
+            clauses.append('(products.name LIKE ? OR products.sku LIKE ? OR users.username LIKE ?)')
+            params.extend(['%' + filters['q'] + '%'] * 3)
+        if filters['action']:
+            clauses.append('audit_log.action=?')
+            params.append(filters['action'])
+        for key, operator in (('start', '>='), ('end', '<=')):
+            if filters[key]:
+                try:
+                    datetime.strptime(filters[key], '%Y-%m-%d')
+                except ValueError:
+                    abort(400)
+                clauses.append('date(audit_log.occurred_at) ' + operator + ' ?')
+                params.append(filters[key])
+        if filters['start'] and filters['end'] and filters['start'] > filters['end']:
+            abort(400)
+        joins = ' FROM audit_log LEFT JOIN products ON products.id=audit_log.product_id LEFT JOIN users ON users.id=audit_log.actor_id'
+        where = ' WHERE ' + ' AND '.join(clauses) if clauses else ''
+        total = db().execute('SELECT COUNT(*)' + joins + where, params).fetchone()[0]
+        rows = db().execute('SELECT audit_log.id,audit_log.product_id,audit_log.action,audit_log.old_value,audit_log.new_value,'
+            'audit_log.occurred_at,products.name,products.sku,users.username' + joins + where +
+            ' ORDER BY audit_log.occurred_at DESC,audit_log.id DESC LIMIT 50 OFFSET ?', [*params, (page-1)*50]).fetchall()
+        return render_template('audit_report.html', entries=[present(row) for row in rows], page=page, total=total,
+            filters=filters, actions=ACTION_LABELS, has_next=page*50<total,
+            previous_url=url_for('management.audit_report', page=page-1, **filters) if page>1 else None,
+            next_url=url_for('management.audit_report', page=page+1, **filters) if page*50<total else None)
+
 
     app.register_blueprint(bp, url_prefix='/management')
 

@@ -32,6 +32,8 @@ def create_app(test_config=None):
             app.config[key] = local[key]
     app.config['SECRET_KEY'] = local.get('KSM_SECRET_KEY') or local.get('SECRET_KEY') or app.secret_key
     app.config['DATABASE'] = local.get('KASPIBOT_DATABASE') or app.config['DATABASE']
+    for key, default in [('AI_PROVIDER', 'off'), ('GEMINI_API_KEY', ''), ('GOOGLE_API_KEY', ''), ('GEMINI_MODEL', 'gemini-3.5-flash-lite')]:
+        app.config[key] = os.environ.get(key, local.get(key, default))
     app.config['KASPI_HISTORY_DAYS'] = int(os.environ.get('KASPI_HISTORY_DAYS', local.get('KASPI_HISTORY_DAYS', '14')))
     app.config['DEMO_MODE'] = os.environ.get('KSM_DEMO_MODE', local.get('KSM_DEMO_MODE', '0')) == '1'
     app.config['KASPI_AUTO_SYNC'] = os.environ.get('KASPI_AUTO_SYNC', local.get('KASPI_AUTO_SYNC', '1')) == '1'

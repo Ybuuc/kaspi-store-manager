@@ -12,7 +12,8 @@ def local_settings(root):
                'KASPI_ALLOW_LOCAL_CATALOG', 'KASPI_CATALOG_CA_BUNDLE',
                'KASPI_CATALOG_EXPORT', 'KASPI_CATALOG_MERCHANT_ID',
                'KASPI_API_SYNC_INTERVAL_SECONDS', 'KASPI_XML_SYNC_INTERVAL_SECONDS',
-               'KASPI_XML_MAX_BACKOFF_SECONDS', 'KASPI_CATALOG_BROWSER_CHANNEL'}
+               'KASPI_XML_MAX_BACKOFF_SECONDS', 'KASPI_CATALOG_BROWSER_CHANNEL',
+               'AI_PROVIDER', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'GEMINI_MODEL'}
     if path.is_file():
         for line in path.read_text(encoding='utf-8-sig').splitlines():
             line = line.strip()

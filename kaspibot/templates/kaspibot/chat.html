@@ -1,96 +1,20 @@
 {% extends "kaspibot/base.html" %}
+{% block title %}{{ _("Помощник магазина") }} · Kaspi Stock{% endblock %}
 {% block content %}
-<div class="alert alert-info">{{ _("Справочные ответы работают локально без ИИ. Для прочих вопросов ИИ выключен по умолчанию. Если включён внешний Gemini, провайдер получает текст вашего сообщения; не отправляйте персональные данные. Помощник не изменяет склад и заказы.") }}</div>
-
-
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-  <div>
-    <h3 class="mb-0">{{ _("AI Чат-бот") }}</h3>
-    <div class="muted" style="font-weight:600;">{{ _("Сұрақ қойыңыз: склад, импорт, жолда, отчет туралы — бәріне көмектеседі.") }}</div>
-  </div>
-  <div class="pill"><span class="muted">API:</span> <span>/api/chat</span></div>
-</div>
-
-<div class="row g-3">
-  <div class="col-12">
-    <div id="chatBox" class="p-3" style="border:1px solid var(--line); border-radius: var(--radius); background:#fff; height: 420px; overflow:auto;">
-      <div class="muted" style="font-weight:600;">{{ _("Жазыңыз да Enter басыңыз.") }}</div>
+<section id="assistant" class="assistant-page" data-user="{{ g.user['id'] }}">
+  <div class="page-heading"><div><h1>{{ _("Помощник магазина") }}</h1><p>{{ _("Разобраться в цифрах, расставить приоритеты и подготовить следующий шаг.") }}</p></div><span id="assistantMode" class="status-chip {{ 'good' if provider.ready else '' }}">{{ _("Gemini настроен") if provider.ready else _("Локальный разбор") }}</span></div>
+  <div class="assistant-layout"><div class="assistant-main">
+    <div id="chatBox" class="assistant-chat" aria-live="polite" aria-relevant="additions">
+      <div id="assistantWelcome" class="assistant-welcome"><span class="assistant-mark" aria-hidden="true">KS</span><h2>{{ _("С чего начнём сегодня?") }}</h2><p>{{ _("Задайте управленческий вопрос — помощник сверит доступные данные и предложит план проверки.") }}</p>
+        <div class="assistant-prompts">{% for prompt in prompts %}<button type="button" data-assistant-prompt="{{ prompt }}">{{ prompt }} <span aria-hidden="true">↗</span></button>{% endfor %}</div>
+      </div>
     </div>
-  </div>
-
-  <div class="col-12">
-    <form id="chatForm" class="d-flex gap-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <input id="chatInput" class="form-control" placeholder="{{ _("Мысалы: 'Excel импортта қате шықты, не істеймін?'") }}" autocomplete="off">
-      <button id="sendBtn" class="btn btn-primary" type="submit">{{ _("Жіберу") }}</button>
-    </form>
-    <div id="err" class="mt-2" style="display:none; color:#b91c1c; font-weight:700;"></div>
-  </div>
-</div>
-
-<script>
-  const chatBox = document.getElementById('chatBox');
-  const chatForm = document.getElementById('chatForm');
-  const chatInput = document.getElementById('chatInput');
-  const sendBtn = document.getElementById('sendBtn');
-  const err = document.getElementById('err');
-
-  function addMsg(role, text) {
-    const wrap = document.createElement('div');
-    wrap.className = 'mb-2';
-
-    const badge = document.createElement('span');
-    badge.className = 'pill';
-    badge.style.fontSize = '12px';
-    badge.style.padding = '6px 10px';
-    badge.textContent = role === 'user' ? window.KSMi18n.t('Сіз') : 'AI';
-
-    const msg = document.createElement('div');
-    msg.style.whiteSpace = 'pre-wrap';
-    msg.style.marginTop = '6px';
-    msg.style.padding = '10px 12px';
-    msg.style.borderRadius = '14px';
-    msg.style.border = '1px solid var(--line)';
-    msg.style.background = role === 'user' ? 'rgba(37,99,235,.06)' : '#fff';
-    msg.textContent = text;
-
-    wrap.appendChild(badge);
-    wrap.appendChild(msg);
-    chatBox.appendChild(wrap);
-    chatBox.scrollTop = chatBox.scrollHeight;
-  }
-
-  async function sendMessage(text) {
-    err.style.display = 'none';
-    addMsg('user', text);
-    chatInput.value = '';
-    sendBtn.disabled = true;
-
-    try {
-      const r = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text })
-      });
-      const data = await r.json();
-      if (!r.ok) {
-        throw new Error(data.error || ('HTTP ' + r.status));
-      }
-      addMsg('ai', data.reply || '(empty)');
-    } catch (e) {
-      err.textContent = window.KSMi18n.t('Қате: ') + e.message;
-      err.style.display = 'block';
-    } finally {
-      sendBtn.disabled = false;
-      chatInput.focus();
-    }
-  }
-
-  chatForm.addEventListener('submit', (ev) => {
-    ev.preventDefault();
-    const text = (chatInput.value || '').trim();
-    if (!text) return;
-    sendMessage(text);
-  });
-</script>
-
+    <div id="assistantNotice" class="assistant-notice" role="status" hidden></div>
+    <form id="chatForm" class="assistant-compose"><label class="visually-hidden" for="chatInput">{{ _("Ваш вопрос") }}</label><textarea id="chatInput" maxlength="2000" rows="2" placeholder="{{ _('Например: что проверить в магазине сегодня?') }}" required></textarea><div class="assistant-compose-bottom"><small>{{ _("Enter — отправить, Shift+Enter — новая строка") }}</small><button id="sendBtn" type="submit" class="btn btn-primary">{{ _("Отправить") }}</button></div></form>
+    <div class="assistant-footer"><span>{{ _("Рекомендации не изменяют товары, цены и остатки автоматически.") }}</span><button id="clearChat" type="button">{{ _("Очистить диалог") }}</button></div>
+  </div><aside class="assistant-context"><h2>{{ _("Основа ответа") }}</h2><p id="assistantContextHint">{{ _("Цифры из вашей базы появятся после вопроса.") }}</p><div id="assistantFacts" class="assistant-facts"></div><div id="assistantSources" class="assistant-sources"></div><div id="assistantActions" class="assistant-actions"></div>
+    <details class="assistant-privacy"><summary>{{ _("Как используются данные") }}</summary><p>{{ _("Gemini получает текст вопроса и обезличенную числовую сводку. Клиенты, адреса, сырые заказы и ключи не передаются из базы. На бесплатном тарифе провайдер может использовать запросы для улучшения сервиса.") }}</p><p>{{ _("Без ключа или при исчерпании квоты работает локальный разбор. Для бесплатного режима используйте проект Google AI Studio без подключённой оплаты.") }}</p></details>
+  </aside></div>
+</section>
+<script src="{{ url_for('static', filename='assistant.js') }}" defer></script>
 {% endblock %}
