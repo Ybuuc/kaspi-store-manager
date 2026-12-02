@@ -69,6 +69,31 @@ def wait_for_merchant(page, merchant, diagnostics, timeout=600):
     raise ExportError('время ожидания входа или загрузки кабинета истекло.', 'timeout')
 
 
+def prepare_login_context(context, diagnostics, private):
+    """Cache only public versioned JS/CSS; keep seller operations read-only."""
+    from urllib.parse import urlsplit
+    from kaspibot.services.cabinet_export import read_request_allowed
+    from kaspibot.services.cabinet_assets import CabinetAssets
+
+    assets = CabinetAssets(private / 'asset-cache')
+
+    def read_only(route):
+        url = urlsplit(route.request.url)
+        authentication = (url.scheme == 'https'
+                          and url.hostname in ('idmc.shop.kaspi.kz', 'idmc.kaspi.kz', 'id.kaspi.kz')
+                          and url.port in (None, 443))
+        if authentication or read_request_allowed(route.request):
+            if not assets.respond(route):
+                route.continue_()
+        else:
+            diagnostics.blocked(route.request)
+            route.abort()
+
+    context.route('**/*', read_only)
+    context.on('requestfinished', assets.capture)
+    return assets
+
+
 @contextmanager
 def export_lease(app):
     from kaspibot.services import sync_schedule as schedule
@@ -113,12 +138,14 @@ def main():
     diagnostics = CabinetDiagnostics()
     with export_lease(app), sync_playwright() as runtime:
         browser = None
+        assets = None
         try:
             browser = runtime.chromium.launch(channel='chrome', headless=False)
-            options = dict(accept_downloads=True, viewport={'width':1366,'height':900}, ignore_https_errors=False)
+            options = dict(accept_downloads=True, viewport={'width':1366,'height':900}, ignore_https_errors=False, service_workers='block')
             if session_file.is_file():
                 options['storage_state'] = str(session_file)
             context = browser.new_context(**options)
+            assets = prepare_login_context(context, diagnostics, private)
             context.set_default_timeout(10000)
             page = context.new_page()
             page.on('response', diagnostics.response)
@@ -176,12 +203,16 @@ def main():
         except BrowserError as error:
             raise browser_failure(error) from None
         finally:
+            if assets is not None:
+                diagnostics.asset_cache = dict(hits=assets.hits, saved=assets.saved)
             diagnostics.save(private / 'login-diagnostics.json')
             failed = sys.exc_info()[0] is not None
             try:
                 if 'context' in locals():
                     try:
                         context.unroute_all(behavior='wait')
+                        if assets is not None:
+                            context.remove_listener('requestfinished', assets.capture)
                         context.close()
                     except BrowserError as error:
                         if not failed and not is_closed_error(error):

@@ -57,6 +57,10 @@ class InteractiveLoginTests(unittest.TestCase):
             with self.assertRaisesRegex(ExportError, expected):
                 login.main()
             diagnostics.return_value.save.assert_called_once_with(root / ".local-catalog/login-diagnostics.json")
+            if launch_error is None:
+                self.assertEqual(diagnostics.return_value.asset_cache, {'hits': 0, 'saved': 0})
+                if cleanup_error is None:
+                    context.remove_listener.assert_called_with('requestfinished', context.on.call_args.args[1])
             if other_merchant or no_merchant or browser_error is not None or launch_error is not None:
                 save.assert_not_called()
                 export.assert_not_called()
@@ -176,3 +180,73 @@ class NavigationDeadlineTests(unittest.TestCase):
                 login.wait_for_merchant(page, '123456', diagnostics)
         self.assertEqual(caught.exception.code, 'timeout')
         page.wait_for_timeout.assert_called_once_with(1000)
+
+
+class InteractiveCacheTests(unittest.TestCase):
+    def prepare(self, hit=False):
+        context = Mock()
+        diagnostics = Mock()
+        with patch('kaspibot.services.cabinet_assets.CabinetAssets') as factory:
+            cache = factory.return_value
+            cache.respond.return_value = hit
+            result = login.prepare_login_context(context, diagnostics, Path('fixture-private'))
+        self.assertIs(result, cache)
+        factory.assert_called_once_with(Path('fixture-private/asset-cache'))
+        context.on.assert_called_once_with('requestfinished', cache.capture)
+        context.route.assert_called_once()
+        return context.route.call_args.args[1], cache, diagnostics
+
+    @staticmethod
+    def route(url, method='GET', body=None):
+        route = Mock()
+        route.request.url = url
+        route.request.method = method
+        route.request.post_data = body
+        return route
+
+    def test_public_cached_module_is_served_without_second_download(self):
+        handler, cache, diagnostics = self.prepare(hit=True)
+        route = self.route('https://kaspi.kz/mc/assets/fixture-AbCd1234.js')
+        handler(route)
+        cache.respond.assert_called_once_with(route)
+        route.continue_.assert_not_called()
+        route.abort.assert_not_called()
+        diagnostics.blocked.assert_not_called()
+
+    def test_cache_miss_continues_request_without_bypassing_tls(self):
+        handler, cache, diagnostics = self.prepare()
+        route = self.route('https://kaspi.kz/mc/assets/fixture-AbCd1234.js')
+        handler(route)
+        cache.respond.assert_called_once_with(route)
+        route.continue_.assert_called_once_with()
+        route.abort.assert_not_called()
+        diagnostics.blocked.assert_not_called()
+
+    def test_offer_write_is_blocked_before_cache_lookup(self):
+        handler, cache, diagnostics = self.prepare(hit=True)
+        route = self.route('https://mc.shop.kaspi.kz/offers/api/v1/offer/update', 'POST')
+        handler(route)
+        route.abort.assert_called_once_with()
+        route.continue_.assert_not_called()
+        cache.respond.assert_not_called()
+        diagnostics.blocked.assert_called_once_with(route.request)
+
+    def test_authentication_post_on_observed_https_host_remains_available(self):
+        handler, _cache, diagnostics = self.prepare()
+        route = self.route('https://idmc.shop.kaspi.kz/fixture-auth', 'POST')
+        handler(route)
+        route.continue_.assert_called_once_with()
+        diagnostics.blocked.assert_not_called()
+
+    def test_external_and_insecure_authentication_posts_remain_blocked(self):
+        for url in ('http://idmc.shop.kaspi.kz/fixture-auth',
+                    'https://idmc.shop.kaspi.kz:8443/fixture-auth',
+                    'https://outside.invalid/fixture-auth'):
+            with self.subTest(url=url):
+                handler, cache, diagnostics = self.prepare(hit=True)
+                route = self.route(url, 'POST')
+                handler(route)
+                route.abort.assert_called_once_with()
+                route.continue_.assert_not_called()
+                cache.respond.assert_not_called()
+                diagnostics.blocked.assert_called_once_with(route.request)
