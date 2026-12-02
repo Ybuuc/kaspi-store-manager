@@ -250,3 +250,114 @@ class InteractiveCacheTests(unittest.TestCase):
                 route.continue_.assert_not_called()
                 cache.respond.assert_not_called()
                 diagnostics.blocked.assert_called_once_with(route.request)
+
+
+class LoginDuringCooldownTests(unittest.TestCase):
+    def setUp(self):
+        from datetime import timedelta
+        self.directory = tempfile.TemporaryDirectory()
+        self.root = Path(self.directory.name)
+        self.app = create_app({'TESTING': True, 'SECRET_KEY': 'login-cooldown-fixture',
+                               'DATABASE': str(self.root / 'app.db'),
+                               'KASPI_CATALOG_MERCHANT_ID': '123456'})
+        result = self.app.test_cli_runner().invoke(args=['init-db'])
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.until = schedule.now() + timedelta(hours=2)
+        with self.app.app_context():
+            schedule.put('xml', state='temporary_error', failures=4, errors=1,
+                         message='fixture-backoff', cooldown_until=self.until,
+                         next_attempt_at=self.until)
+            self.original = schedule.get('xml')
+
+    def tearDown(self):
+        with self.app.app_context():
+            db.session.remove()
+            db.engine.dispose()
+        self.directory.cleanup()
+
+    def assert_preserved(self):
+        with self.app.app_context():
+            after = schedule.get('xml')
+        self.assertEqual(after, self.original)
+
+    def test_default_login_lease_preserves_backoff_and_still_excludes_other_workers(self):
+        with login.export_lease(self.app) as deferred_until:
+            self.assertEqual(deferred_until, self.until)
+            with self.app.app_context():
+                self.assertIsNotNone(schedule.get('xml')['lease_until'])
+                self.assertFalse(schedule.claim('xml', 'background-worker'))
+                self.assertFalse(schedule.claim('xml', 'second-login', manual=True, lease_only=True))
+        self.assert_preserved()
+
+    def test_login_failure_during_backoff_does_not_extend_or_replace_it(self):
+        with self.assertRaises(ExportError):
+            with login.export_lease(self.app):
+                raise ExportError('fixture-login-timeout', 'timeout')
+        self.assert_preserved()
+
+    def test_rate_limited_export_can_save_login_without_shortening_server_deadline(self):
+        with self.app.app_context():
+            schedule.put('xml', state='rate_limited', message='fixture-429')
+            self.original = schedule.get('xml')
+        with login.export_lease(self.app, login_only=True) as deferred_until:
+            self.assertEqual(deferred_until, self.until)
+        self.assert_preserved()
+
+    def test_manual_export_and_background_claims_still_respect_cooldown(self):
+        with self.app.app_context():
+            self.assertFalse(schedule.claim('xml', 'manual-export', manual=True))
+            self.assertFalse(schedule.claim('xml', 'background'))
+        self.assert_preserved()
+
+    def test_no_api_or_background_bypass_is_available_for_login_leases(self):
+        with self.app.app_context():
+            for source, manual in (('api', True), ('xml', False)):
+                with self.subTest(source=source, manual=manual), self.assertRaises(ValueError):
+                    schedule.claim(source, 'invalid-login-lease', manual=manual, lease_only=True)
+
+    def test_main_saves_verified_session_but_never_exports_during_cooldown(self):
+        self.run_verified_login()
+
+    def test_main_preserves_server_rate_limit_while_saving_login(self):
+        with self.app.app_context():
+            schedule.put('xml', state='rate_limited', message='fixture-429')
+            self.original = schedule.get('xml')
+        self.run_verified_login()
+
+    def test_explicit_login_only_does_not_export_without_active_cooldown(self):
+        with self.app.app_context():
+            schedule.put('xml', cooldown_until=None)
+            self.original = schedule.get('xml')
+        self.run_verified_login(login_only=True, expect_pause=False)
+
+    def run_verified_login(self, login_only=False, expect_pause=True):
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(login, 'ROOT', self.root))
+            stack.enter_context(patch.object(login, 'provision'))
+            stack.enter_context(patch.object(login, 'create_app', return_value=self.app))
+            manager = stack.enter_context(patch.object(login, 'sync_playwright'))
+            runtime = MagicMock()
+            manager.return_value.__enter__.return_value = runtime
+            context = runtime.chromium.launch.return_value.new_context.return_value
+            wait = stack.enter_context(patch.object(login, 'wait_for_merchant'))
+            save = stack.enter_context(patch.object(login, 'save_session'))
+            export = stack.enter_context(patch.object(login, 'export_from_page'))
+            publish = stack.enter_context(patch.object(login, 'refresh_source'))
+            download = stack.enter_context(patch.object(login, 'download_xml'))
+            imported = stack.enter_context(patch.object(login, 'import_xml'))
+            progress = stack.enter_context(patch.object(login, 'progress'))
+            login.main(login_only=login_only)
+            wait.assert_called_once()
+            save.assert_called_once_with(context, self.root / '.local-catalog/kaspi-session.json')
+            export.assert_not_called()
+            publish.assert_not_called()
+            download.assert_not_called()
+            imported.assert_not_called()
+            final = progress.call_args
+            self.assertEqual(final.args[0], 'authenticated')
+            if expect_pause:
+                self.assertIn('пауз', final.args[1])
+                self.assertEqual(final.kwargs['retry_at'], self.until.isoformat() + 'Z')
+            else:
+                self.assertNotIn('retry_at', final.kwargs)
+        self.assert_preserved()

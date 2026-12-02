@@ -48,6 +48,18 @@ session by running the same helper; password and SMS automation is not used.
 
 ## Scheduled refresh and preservation
 
+Вход можно сохранить отдельно от получения XML:
+
+```powershell
+.\.venv\Scripts\python.exe tools\kaspi_catalog_login.py --login-only
+```
+
+Режим проверяет магазин и сохраняет сессию; экспорт и импорт не запускаются.
+Если действует пауза XML после тайм-аута или HTTP 429, обычный запуск также
+сохраняет вход и сообщает об отложенном экспорте. Дедлайн паузы, счётчики и
+расписание сохраняются; общая блокировка исключает параллельный экспорт.
+Это не сброс ограничения Kaspi. Сетевой вход не доказывает получение свежего XML.
+
 The existing SQLite lease covers export, publication and import in the same
 XML cycle (30 minutes by default; API orders run independently every 5 minutes), so no second scheduler or Windows startup task is added.
 Before publication, the full XML is validated and its merchant/date checked

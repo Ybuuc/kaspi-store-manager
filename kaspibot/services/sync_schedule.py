@@ -110,16 +110,21 @@ def defer(source,code='rate_limited',header=None):
     return until
 
 
-def claim(source,owner,manual=False):
+def claim(source, owner, manual=False, lease_only=False):
+    # An interactive XML login needs exclusion, but must not alter export backoff.
+    if lease_only and (source != 'xml' or not manual):
+        raise ValueError('Session-only leases require manual XML login.')
     ensure()
-    at=now()
+    at = now()
     with db.engine.begin() as conn:
-        result=conn.execute(update(SyncSchedule).where(SyncSchedule.source==source,
-            true() if manual else or_(SyncSchedule.next_attempt_at.is_(None),SyncSchedule.next_attempt_at<=at),
-            or_(SyncSchedule.cooldown_until.is_(None),SyncSchedule.cooldown_until<=at),
-            or_(SyncSchedule.lease_until.is_(None),SyncSchedule.lease_until<=at)).values(
-                lease_owner=owner,lease_until=at+timedelta(minutes=15 if manual else 10),last_attempt_at=at,
-                next_attempt_at=at+timedelta(seconds=interval(source)),state='running',errors=0,records=0))
+        values = dict(lease_owner=owner, lease_until=at+timedelta(minutes=15 if manual else 10))
+        if not lease_only:
+            values.update(last_attempt_at=at, next_attempt_at=at+timedelta(seconds=interval(source)),
+                          state='running', errors=0, records=0)
+        result = conn.execute(update(SyncSchedule).where(SyncSchedule.source==source,
+            true() if manual else or_(SyncSchedule.next_attempt_at.is_(None), SyncSchedule.next_attempt_at<=at),
+            true() if lease_only else or_(SyncSchedule.cooldown_until.is_(None), SyncSchedule.cooldown_until<=at),
+            or_(SyncSchedule.lease_until.is_(None), SyncSchedule.lease_until<=at)).values(**values))
         return bool(result.rowcount)
 
 

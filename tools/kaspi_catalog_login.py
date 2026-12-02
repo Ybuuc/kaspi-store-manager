@@ -1,6 +1,7 @@
 # ruff: noqa: E402
 """Interactive local Kaspi login. Passwords/SMS are entered by the operator only."""
 import json
+import argparse
 import secrets
 import re
 from contextlib import contextmanager
@@ -15,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 
 from playwright.sync_api import sync_playwright, Error as BrowserError, TimeoutError as BrowserTimeout
 from sqlalchemy.exc import SQLAlchemyError
+from kaspibot.services.sync_schedule import Deferred as SyncDeferred
 from tools.setup_local_catalog import provision
 from kaspibot.services.catalog_source import atomic_write, refresh_source
 from kaspibot.services.cabinet_session import save_session
@@ -95,33 +97,41 @@ def prepare_login_context(context, diagnostics, private):
 
 
 @contextmanager
-def export_lease(app):
+def export_lease(app, login_only=False):
     from kaspibot.services import sync_schedule as schedule
-    owner=secrets.token_hex(16)
+    owner = secrets.token_hex(16)
     with app.app_context():
-        schedule.check('xml')
-        if not schedule.claim('xml',owner,manual=True):
-            raise ExportError('экспорт XML уже выполняется; дождитесь завершения.')
-        schedule.put('xml',state='needs_login',message='Ожидается вход в отдельном локальном окне Kaspi.')
+        row = schedule.get('xml')
+        until = row['cooldown_until']
+        deferred_until = until if until and until > schedule.now() else None
+        session_only = login_only or deferred_until is not None
+        if not session_only:
+            schedule.check('xml')
+        if not schedule.claim('xml', owner, manual=True, lease_only=session_only):
+            raise ExportError('экспорт или вход XML уже выполняется; дождитесь завершения.')
+        if not session_only:
+            schedule.put('xml', state='needs_login', message='Ожидается вход в отдельном локальном окне Kaspi.')
     try:
-        yield
+        yield deferred_until
     except ExportError as error:
-        if error.code != 'rate_limited':
+        if not session_only and error.code != 'rate_limited':
             kind = ('needs_login' if error.code == 'needs_login' else
                     'temporary_error' if error.code in ('timeout', 'network_error', 'response_error', 'interrupted') else 'failed')
             with app.app_context():
                 schedule.finish('xml', kind, errors=1, message=str(error))
         raise
     except Exception:
-        with app.app_context():
-            schedule.finish('xml', 'failed', errors=1, message='Локальный вход или экспорт не завершён; прежний XML сохранён.')
+        if not session_only:
+            with app.app_context():
+                schedule.finish('xml', 'failed', errors=1, message='Локальный вход или экспорт не завершён; прежний XML сохранён.')
         raise
     finally:
         with app.app_context():
-            schedule.release('xml',owner)
+            schedule.release('xml', owner)
 
 
-def main():
+def main(login_only=False):
+    from kaspibot.services import sync_schedule as schedule
     private = ROOT/'.local-catalog'
     provision(private)  # Restricts the folder ACL before writing session credentials.
     app = create_app(dict(TESTING=True, KASPI_CATALOG_EXPORT=True))
@@ -136,7 +146,7 @@ def main():
     session_file = private/'kaspi-session.json'
     from kaspibot.services.cabinet_diagnostics import CabinetDiagnostics
     diagnostics = CabinetDiagnostics()
-    with export_lease(app), sync_playwright() as runtime:
+    with export_lease(app, login_only=login_only) as deferred_until, sync_playwright() as runtime:
         browser = None
         assets = None
         try:
@@ -165,6 +175,16 @@ def main():
             diagnostics.mark('merchant_verified')
             # Preserve a verified login even if the next navigation/export fails.
             save_session(context, session_file)
+            if login_only or deferred_until is not None:
+                if deferred_until is not None:
+                    progress('authenticated', 'Сессия своего магазина сохранена. XML не запрашивался: действует пауза экспорта. Дождитесь обновления по расписанию.',
+                             retry_at=deferred_until.isoformat() + 'Z')
+                else:
+                    with app.app_context():
+                        if schedule.get('xml')['state'] == 'needs_login':
+                            schedule.put('xml', state='waiting', message='Сессия магазина проверена; ожидание плановой выгрузки.')
+                    progress('authenticated', 'Сессия своего магазина сохранена. XML не запрашивался; расписание сохранено.')
+                return
             progress('authenticated', 'Сессия своего магазина сохранена. Проверяется XML-выгрузка.')
             with app.app_context():
                 try:
@@ -230,13 +250,18 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--login-only", action="store_true", help="Save verified login without exporting XML")
+        main(login_only=parser.parse_args().login_only)
     except ExportError as error:
         progress(error.code, str(error))
         sys.exit(1)
     except BrowserError as error:
         failure = browser_failure(error)
         progress(failure.code, str(failure))
+        sys.exit(1)
+    except SyncDeferred:
+        progress('deferred', 'Экспорт XML отложен расписанием. Для входа без экспорта используйте --login-only.')
         sys.exit(1)
     except (OSError, ValueError, SQLAlchemyError):
         progress('failed', 'Не удалось завершить локальный вход или экспорт. Прежние данные сохранены.')
