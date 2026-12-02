@@ -221,6 +221,9 @@ def is_closed_error(error):
 
 
 def _fetch_export_once(session_path, merchant_id, timeout=180):
+    from kaspibot.services.cabinet_browser import profile_enabled
+    if profile_enabled(session_path):
+        return _fetch_shared_export_once(session_path, merchant_id, timeout)
     if not Path(session_path).is_file():
         raise ExportError('нужен вход в локальном окне: запустите tools/kaspi_catalog_login.py.', 'needs_login')
     if not merchant_id or not merchant_id.isascii() or not merchant_id.isdigit():
@@ -308,3 +311,68 @@ def fetch_export(session_path, merchant_id, timeout=180):
                 raise
             time.sleep(1+random.uniform(0,.5))
     raise ExportError('выгрузка не завершена; следующая попытка по расписанию.')
+
+
+def _fetch_shared_export_once(session_path, merchant_id, timeout=180):
+    from flask import current_app, has_app_context
+    from kaspibot.services.cabinet_browser import persistent_cabinet
+    from kaspibot.services.cabinet_assets import CabinetAssets
+    from kaspibot.services.cabinet_diagnostics import CabinetDiagnostics
+    from kaspibot.services.cabinet_session import save_session
+
+    if not merchant_id or not merchant_id.isascii() or not merchant_id.isdigit():
+        raise ExportError('настройте KASPI_CATALOG_MERCHANT_ID.')
+    channel = current_app.config['KASPI_CATALOG_BROWSER_CHANNEL'] if has_app_context() else ('chrome' if os.name == 'nt' else 'chromium')
+    diagnostics = CabinetDiagnostics()
+    assets = CabinetAssets(Path(session_path).parent / 'asset-cache')
+    try:
+        with persistent_cabinet(session_path, headless=True, channel=channel) as context:
+            page = context.new_page()
+            closing = False
+            try:
+                # Filter only our export tab. Human tabs keep their own navigation.
+                cdp = context.new_cdp_session(page)
+                cdp.send('Network.setBypassServiceWorker', {'bypass': True})
+                page.set_default_timeout(10000)
+
+                def read_only(route):
+                    try:
+                        if not read_request_allowed(route.request):
+                            diagnostics.blocked(route.request)
+                            route.abort()
+                        elif route.request.resource_type in ('image', 'font', 'media'):
+                            route.abort()
+                        elif not assets.respond(route):
+                            route.continue_()
+                    except BrowserError as error:
+                        if not (closing and is_closed_error(error)):
+                            raise
+
+                page.route('**/*', read_only)
+                page.on('requestfinished', assets.capture)
+                content = export_from_page(context, page, merchant_id, timeout,
+                    on_authenticated=lambda: save_session(context, session_path), diagnostics=diagnostics)
+                save_session(context, session_path)
+                return content
+            finally:
+                closing = True
+                try:
+                    if not page.is_closed():
+                        page.unroute_all(behavior='wait')
+                        page.remove_listener('requestfinished', assets.capture)
+                        page.close()
+                except BrowserError as error:
+                    if not is_closed_error(error):
+                        raise
+    except ExportError:
+        raise
+    except BrowserTimeout:
+        raise ExportError('Kaspi не ответил вовремя; прежний каталог сохранён.', 'timeout') from None
+    except BrowserError as error:
+        code = 'interrupted' if is_closed_error(error) else 'network_error' if 'net::ERR_' in str(error) else 'failed'
+        raise ExportError('не удалось прочитать XML через отдельный кабинет; проверьте Chrome и вход.', code) from None
+    except (OSError, ValueError):
+        raise ExportError('не удалось открыть постоянный профиль или сохранить сессию.') from None
+    finally:
+        diagnostics.asset_cache = dict(hits=assets.hits, saved=assets.saved)
+        diagnostics.save(Path(session_path).parent / 'source-diagnostics.json')

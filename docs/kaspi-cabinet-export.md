@@ -15,8 +15,9 @@ it is not an export to the application, and this implementation does not change 
 ## Local setup
 
 Use the existing Google Chrome installation (Playwright `channel=chrome`), without
-installing a second Chromium distribution. One browser is started per scheduled
-export and closed afterwards. Login uses a separate, visible, isolated context.
+installing a second Chromium distribution. The legacy snapshot mode starts and
+closes one browser per export. For simultaneous manual work and XML, use the
+persistent-cabinet mode below: it shares a dedicated Chrome with separate tabs.
 Your existing Chrome profile and the in-app browser's credentials are not copied.
 
 ```dotenv
@@ -45,6 +46,59 @@ The helper validates the first real XML, publishes it and checks a real local
 HTTPS read before importing. It reports readiness only after this succeeds.
 Restart the web application after changing `.env`. Renew a rejected/expired
 session by running the same helper; password and SMS automation is not used.
+
+## Постоянный кабинет и XML одновременно
+
+Для ручной работы с кабинетом и автоматического XML используйте:
+
+```powershell
+cd C:\kaspibot
+.\.venv\Scripts\python.exe tools\kaspi_browser.py
+```
+
+Закройте прежнее окно `kaspi_catalog_login.py` перед первым переходом на этот
+режим. Новый профиль создаётся отдельно, поэтому первый вход в нём выполняется
+вручную. Основной профиль Chrome не копируется и не подключается. После сообщения
+«Сессия своего магазина сохранена в постоянном профиле» режим активирован.
+Профиль расположен в `.local-catalog/chrome-profile`, снимок cookies/localStorage/
+IndexedDB — в прежнем `kaspi-session.json`. Закрытие кабинета не удаляет их.
+В дальнейшем открывайте кабинет той же командой. Повторный SMS требуется только
+если Kaspi запросит новый вход; бессрочную авторизацию гарантировать нельзя.
+
+При открытом кабинете экспорт подключается к тому же Chrome через локальный CDP
+на случайном порту loopback и создаёт отдельную служебную вкладку. Он закрывает
+только свою вкладку. Фильтр записи применяется только к ней; ручные вкладки
+не перенаправляются. Авторизация общая, профиль не открывается одновременно
+двумя процессами Chrome. Локальный адрес управления и профиль остаются вне Git.
+Никакой внешний порт или автозапуск Windows не добавляется.
+
+При закрытом кабинете фоновый экспорт сам открывает этот профиль без окна и
+закрывает только свой процесс после завершения. Если в этот момент открыть
+ручной кабинет, команда сообщит, что нужно дождаться завершения выгрузки.
+Обновлённые сессионные cookies восстанавливаются из локального снимка только
+если их нет в новом процессе; живые cookies открытого Chrome не заменяются.
+Исходная проверка магазина и принадлежности XML обязательна и в этом режиме.
+
+Окно кабинета не удерживает SQLite lease экспорта. Расписание, паузы после ошибок
+и Retry-After сохраняются: сохранение входа не означает немедленную выгрузку.
+После обновления кода один раз перезапустите Flask-приложение обычным способом.
+API заказов продолжает работать независимо. До первого подтверждённого входа
+в новом профиле прежний режим снимков остаётся доступным.
+
+Проверка вручную:
+
+1. Запустите команду, войдите и дождитесь подтверждения своего магазина.
+2. Оставьте кабинет открытым и дождитесь разрешённого цикла XML в приложении.
+   Проверьте дату результата; ручная вкладка должна остаться открытой.
+3. Закройте кабинет и откройте той же командой. Действующая сессия должна
+   использоваться снова, без удаления профиля и без нового входа.
+4. Проверьте фоновый XML после закрытия кабинета и работу API заказов.
+5. При требовании Kaspi войти заново используйте тот же профиль. Не отправляйте
+   файлы профиля, снимок сессии или адрес CDP другим людям.
+
+Механизм общего входа, скачивание файла, сохранение cookies/localStorage/IndexedDB
+и восстановление после перезапуска проверяются на искусственных данных Chrome.
+Реальный вход и свежая выгрузка Kaspi требуют отдельной ручной проверки.
 
 ## Scheduled refresh and preservation
 
