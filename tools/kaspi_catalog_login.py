@@ -31,6 +31,25 @@ def progress(state, message, **values):
     print(message, flush=True)
 
 
+def wait_for_merchant(page, merchant, diagnostics, timeout=600):
+    """A verified shop header proves login on any landing page, including orders."""
+    import re
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        failure = diagnostics.failure()
+        if failure is not None and failure.code != 'needs_login':
+            raise failure
+        if any(header.is_visible() for header in page.get_by_text('ID - ' + merchant, exact=True).all()):
+            return
+        if any(header.is_visible() for header in page.get_by_text(re.compile(r'^ID\s*-\s*\d+$'), exact=True).all()):
+            raise ExportError('вход выполнен в другой магазин; сессия не применяется.', 'wrong_merchant')
+        page.wait_for_timeout(1000)
+    failure = diagnostics.failure()
+    if failure is not None:
+        raise failure
+    raise ExportError('время ожидания входа или загрузки кабинета истекло.', 'timeout')
+
+
 @contextmanager
 def export_lease(app):
     from kaspibot.services import sync_schedule as schedule
@@ -42,6 +61,17 @@ def export_lease(app):
         schedule.put('xml',state='needs_login',message='Ожидается вход в отдельном локальном окне Kaspi.')
     try:
         yield
+    except ExportError as error:
+        if error.code != 'rate_limited':
+            kind = ('needs_login' if error.code == 'needs_login' else
+                    'temporary_error' if error.code in ('timeout', 'network_error', 'response_error', 'interrupted') else 'failed')
+            with app.app_context():
+                schedule.finish('xml', kind, errors=1, message=str(error))
+        raise
+    except Exception:
+        with app.app_context():
+            schedule.finish('xml', 'failed', errors=1, message='Локальный вход или экспорт не завершён; прежний XML сохранён.')
+        raise
     finally:
         with app.app_context():
             schedule.release('xml',owner)
@@ -69,16 +99,23 @@ def main():
             context = browser.new_context(**options)
             context.set_default_timeout(10000)
             page = context.new_page()
+            from kaspibot.services.cabinet_diagnostics import CabinetDiagnostics
+            diagnostics = CabinetDiagnostics()
+            page.on('response', diagnostics.response)
+            page.on('requestfailed', diagnostics.request_failed)
             progress('waiting_login', 'Войдите в открытом отдельном окне Kaspi. Пароль и SMS вводите только там.')
-            page.goto(CABINET, wait_until='domcontentloaded', timeout=30000)
-            deadline = time.monotonic()+600
-            while time.monotonic() < deadline:
-                if page.get_by_role('link', name='Управление товарами', exact=True).is_visible():
-                    break
-                page.wait_for_timeout(1000)
-            else:
-                raise ExportError('время ожидания входа истекло.', 'needs_login')
-            progress('authenticated', 'Вход обнаружен. Проверяется магазин и первая настоящая XML-выгрузка.')
+            page.goto(CABINET, wait_until='commit', timeout=30000)
+            try:
+                wait_for_merchant(page, merchant, diagnostics)
+            except ExportError as error:
+                if error.code == 'rate_limited':
+                    from kaspibot.services import sync_schedule as schedule
+                    with app.app_context():
+                        schedule.defer('xml', header=error.retry_after)
+                raise
+            # Preserve a verified login even if the next navigation/export fails.
+            save_session(context, session_file)
+            progress('authenticated', 'Сессия своего магазина сохранена. Проверяется XML-выгрузка.')
             with app.app_context():
                 try:
                     from kaspibot.services import sync_schedule as schedule
