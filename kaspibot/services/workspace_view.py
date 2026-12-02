@@ -13,11 +13,11 @@ def page_items(items, size=50):
     return (items[(number - 1) * size:number * size], dict(page=number, pages=pages, matched=len(items), page_size=size))
 
 def view_url(**changes):
-    values = {key: value for key, value in request.args.items() if key in ('q', 'store', 'city', 'preorder', 'stock', 'view', 'page', 'bucket', 'kind') and value}
+    values = {key: value for key, value in request.args.items() if key in ('q', 'store', 'city', 'preorder', 'stock', 'view', 'page', 'bucket', 'kind', 'scope') and value}
     values.update(changes)
     return request.path + '?' + urlencode({key: value for key, value in values.items() if value is not None and value != ''})
 
-def catalogue(products, rows):
+def catalogue(products, rows, *, exact_snapshot=False):
     by_product = {row['product_id']: row for row in rows}
     stores = sorted({stock['store_id'] for row in rows for stock in row['stocks']})
     cities = sorted({city for row in rows for city in row['prices']})
@@ -35,7 +35,8 @@ def catalogue(products, rows):
     displayed = {}
     for product in products:
         seller = by_product.get(product.id)
-        if query and (not any((query in str(value or '').casefold() for value in (product.name, product.sku, seller['model'] if seller else '')))):
+        names = (seller['model'], seller['sku']) if exact_snapshot and seller else (product.name, product.sku, seller['model'] if seller else '')
+        if query and not any(query in str(value or '').casefold() for value in names):
             continue
         stocks = [stock for stock in seller['stocks'] if not selected['store'] or stock['store_id'] == selected['store']] if seller else []
         if selected['store'] and (not stocks):

@@ -40,15 +40,15 @@ class WorkspaceRedesignTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_catalog_is_bounded_and_page_validation_never_loses_filters(self):
-        first = self.client.get('/products').get_data(as_text=True)
+        first = self.client.get('/products?scope=local').get_data(as_text=True)
         self.assertEqual(first.count('<article class="algatop-card"'), 50)
-        second = self.client.get('/products?page=999').get_data(as_text=True)
+        second = self.client.get('/products?scope=local&page=999').get_data(as_text=True)
         self.assertEqual(second.count('<article class="algatop-card"'), 11)
         self.assertIn('PAGE-058', second)
         for page in ['invalid', '-5', '0']:
-            text = self.client.get('/products?page=' + page).get_data(as_text=True)
+            text = self.client.get('/products?scope=local&page=' + page).get_data(as_text=True)
             self.assertEqual(text.count('<article class="algatop-card"'), 50)
-        filtered = self.client.get('/products?q=PAGE-&view=table&page=1').get_data(as_text=True)
+        filtered = self.client.get('/products?scope=local&q=PAGE-&view=table&page=1').get_data(as_text=True)
         self.assertIn('q=PAGE-', filtered)
         self.assertIn('view=table', filtered)
         self.assertEqual(filtered.count('<tr data-product-id='), 50)

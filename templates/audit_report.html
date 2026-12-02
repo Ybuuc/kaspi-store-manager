@@ -1,10 +1,11 @@
 {% extends 'management_base.html' %}
 {% block title %}{{ _("Өзгерістер журналы · Kaspi Store Manager") }}{% endblock %}
 {% block management_content %}
-<section class="panel"><h1>{{ _("Өзгерістер журналы") }}</h1>
-  {% if entries %}<table><thead><tr><th>{{ _("Уақыты (UTC)") }}</th><th>{{ _("Пайдаланушы") }}</th><th>{{ _("Тауар") }}</th><th>{{ _("Әрекет") }}</th><th>{{ _("Бұрын") }}</th><th>{{ _("Кейін") }}</th></tr></thead><tbody>
-  {% for entry in entries %}<tr><td>{{ entry['occurred_at'] }}</td><td>{{ entry['username'] }}</td><td>{{ entry['name'] }} ({{ entry['sku'] }})</td><td>{{ _(entry['action']) }}</td><td>{{ entry['old_value'] or '—' }}</td><td>{{ entry['new_value'] }}</td></tr>{% endfor %}
-  </tbody></table>{% else %}<p>{{ _("Журнал әзірге бос.") }}</p>{% endif %}
+<section class="panel audit-panel">
+  <div class="page-heading"><div><h1>{{ _("Өзгерістер журналы") }}</h1><p>{{ _('Товар, действие, пользователь и значения до и после изменения.') }}</p></div><span class="status-chip">{{ _('Страница') }} {{ page }}</span></div>
+  {% if entries %}<div class="audit-table-wrap" tabindex="0" role="region" aria-label="{{ _('Өзгерістер журналы') }}"><table class="audit-table"><thead><tr><th>{{ _("Уақыты (UTC)") }}</th><th>{{ _("Пайдаланушы") }}</th><th>{{ _("Тауар") }}</th><th>{{ _("Әрекет") }}</th><th>{{ _("Бұрын") }}</th><th>{{ _("Кейін") }}</th></tr></thead><tbody>
+  {% for entry in entries %}<tr><td>{{ entry['occurred_at'] }}</td><td>{{ entry['username'] }}</td><td>{{ entry['name'] }} <small>SKU: {{ entry['sku'] or '—' }}</small></td><td><span class="status-chip">{{ _(entry['action']) }}</span></td><td>{{ entry['old_value'] or '—' }}</td><td>{{ entry['new_value'] or '—' }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p>{{ _("Журнал әзірге бос.") }}</p>{% endif %}
   <p>{% if page > 1 %}<a href="{{ url_for('management.audit_report', page=page-1) }}">{{ _("← Алдыңғы бет") }}</a>{% endif %}
   {% if has_next %}<a href="{{ url_for('management.audit_report', page=page+1) }}">{{ _("Келесі бет →") }}</a>{% endif %}</p>
 </section>

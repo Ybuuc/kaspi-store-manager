@@ -131,7 +131,7 @@ class ColdCabinetReadinessTests(unittest.TestCase):
         page.get_by_text.side_effect=lambda text,**kwargs:merchant if text.startswith('ID - ') else link
         download=Mock()
         download.save_as.side_effect=lambda path:Path(path).write_bytes(payload)
-        link.click.side_effect=lambda:events['download'](download)
+        link.click.side_effect=lambda **_kwargs:events['download'](download)
         expected=page.expect_response.return_value.__enter__.return_value
         expected.value.status=200
         checkpoint=Mock()
@@ -139,5 +139,5 @@ class ColdCabinetReadinessTests(unittest.TestCase):
             self.assertEqual(export_from_page(Mock(),page,'123456',timeout=180,on_authenticated=checkpoint),payload)
         self.assertEqual(page.goto.call_args.kwargs['wait_until'],'commit')
         self.assertEqual(action.wait_for.call_args.kwargs['timeout'],120000)
-        self.assertLessEqual(page.expect_response.call_args.kwargs['timeout'],15000)
+        self.assertEqual(page.expect_response.call_args.kwargs['timeout'],45000)
         checkpoint.assert_called_once()

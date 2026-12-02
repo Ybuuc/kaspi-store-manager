@@ -1,7 +1,7 @@
 :root { --sidebar-width:272px; --shadow: 0 3px 14px rgba(15,23,42,.04); --line:#e1e7ef; --muted:#59677b; }
 body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
 .app-shell { max-width:1440px; margin:18px auto; padding:0 20px; }
-.app-header { position:sticky; top:10px; z-index:40; padding:12px 16px; background:#fff; backdrop-filter:none; }
+.app-header { position:relative; padding:12px 16px; background:#fff; backdrop-filter:none; }
 .header-start { display:flex; gap:18px; align-items:center; min-width:0; }
 .brand-caption { display:block; color:var(--muted); font-size:11px; font-weight:500; letter-spacing:0; }
 .brand-badge { box-shadow:none; background:#315bdc; border-radius:10px; }
@@ -84,7 +84,7 @@ body.nav-open { overflow:hidden; }
 @media(min-width:1200px) { body.nav-open { overflow:auto; padding-left:var(--sidebar-width); } .sidebar-backdrop { display:none; } }
 @media(max-width:700px) {
   .app-shell { margin:10px auto; padding:0 10px; }
-  .app-header { flex-direction:row; align-items:center; top:6px; gap:8px; padding:8px 10px; }
+  .app-header { flex-direction:row; align-items:center; gap:8px; padding:8px 10px; }
   .header-start { gap:10px; } .menu-toggle span,.header-account { display:none; }
   .menu-toggle { padding:8px; } .brand { font-size:14px; } .brand-caption { font-size:10px; }
   .brand-badge { width:32px; height:32px; font-size:14px; }
@@ -245,3 +245,11 @@ body {font-size:14px;line-height:1.55;}
 .orders-help summary {cursor:pointer;} .orders-help .orders-intro {margin-top:10px;}
 .low-stock-summary {display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:8px;background:#fff5e2;color:#875516;text-decoration:none;font-size:13px;}
 @media(max-width:700px) { .workspace-preferences {width:100%;} }
+
+.audit-table-wrap {overflow-x:auto; border:1px solid #dbe3ef; border-radius:12px;}
+.audit-panel .audit-table {margin:0; min-width:660px; table-layout:fixed;}
+.audit-panel .audit-table th {background:#f3f6fb;}
+.audit-panel .audit-table th, .audit-panel .audit-table td {padding:10px 12px; overflow-wrap:anywhere; vertical-align:top;}
+.audit-panel .audit-table tbody tr:nth-child(even) {background:#f9fbfd;}
+.audit-panel .audit-table small {display:block; color:#53637b;}
+.audit-panel .audit-table .status-chip {white-space:normal;}

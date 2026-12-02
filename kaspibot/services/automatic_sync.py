@@ -116,7 +116,7 @@ def tick_xml(owner):
         if code=='rate_limited':
             schedule.defer('xml',header=getattr(error,'retry_after',None))
         else:
-            kind=code if code in ('needs_login','interrupted') else 'temporary_error' if code in ('timeout','network_error','response_error') else 'failed'
+            kind=code if code in ('needs_login','interrupted') else 'temporary_error' if code in ('timeout','trigger_unconfirmed','network_error','response_error') else 'failed'
             schedule.finish('xml',kind,errors=1,message=message)
         state=legacy()
         state.catalog_status='failed'

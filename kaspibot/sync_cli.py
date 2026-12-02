@@ -23,3 +23,22 @@ def register(app):
         click.echo(json.dumps(result,ensure_ascii=False,indent=2))
         if not result['ok']:
             raise click.ClickException('Синхронизация завершилась с ошибками; проверьте журнал и доступ к API.')
+
+    @app.cli.command('kaspi-compare-xml')
+    @click.argument('reference', type=click.File('rb'))
+    @click.option('--details', is_flag=True, help='Include seller SKU codes in local output.')
+    def compare_xml(reference, details):
+        """Compare a separately exported XML with the saved catalogue, without writes."""
+        from kaspibot.services.seller_catalog import compare_snapshot, latest_catalog, parse_xml
+
+        try:
+            expected = parse_xml(reference.read(16 * 1024 * 1024 + 1))
+            snapshot, rows = latest_catalog()
+            summary, missing, extra, changed = compare_snapshot(snapshot, rows, expected)
+        except ValueError as exc:
+            raise click.ClickException(str(exc)) from None
+        if details:
+            summary.update(missing=missing, extra=extra, changed=changed)
+        click.echo(json.dumps(summary, ensure_ascii=False, indent=2))
+        if not summary['matches']:
+            raise click.ClickException('Сохранённый снимок отличается от контрольной выгрузки.')

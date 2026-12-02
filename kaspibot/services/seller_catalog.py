@@ -167,3 +167,36 @@ def latest_catalog():
             rows.append(dict(sku=row.sku, model=row.model, brand=row.brand, product_id=row.product_id,
                              stocks=json.loads(row.stocks_json), prices=json.loads(row.prices_json)))
     return snapshot, rows
+
+
+def compare_snapshot(snapshot, rows, reference):
+    """Compare a saved snapshot to an independently obtained seller export."""
+    if snapshot is None:
+        raise ValueError('Нет сохранённого XML для сверки.')
+    if snapshot.merchant_id != reference['merchant_id']:
+        raise ValueError('Эталонный XML принадлежит другому магазину.')
+    if reference['source_date'] < snapshot.source_date:
+        raise ValueError('Эталонный XML старее сохранённого снимка.')
+
+    saved = {row['sku']: row for row in rows}
+    expected = {row['sku']: row for row in reference['offers']}
+
+    def values(row):
+        return {
+            'model': row['model'], 'brand': row['brand'],
+            'prices': row['prices'],
+            'stocks': {stock['store_id']: stock for stock in row['stocks']},
+        }
+
+    missing = sorted(expected.keys() - saved.keys())
+    extra = sorted(saved.keys() - expected.keys())
+    changed = {}
+    for sku in sorted(expected.keys() & saved.keys()):
+        a, b = values(saved[sku]), values(expected[sku])
+        fields = [key for key in a if a[key] != b[key]]
+        if fields:
+            changed[sku] = fields
+    return dict(matches=not (missing or extra or changed),
+                saved_date=snapshot.source_date, reference_date=reference['source_date'],
+                saved_offers=len(saved), expected_offers=len(expected),
+                missing_skus=len(missing), extra_skus=len(extra), changed_skus=len(changed)), missing, extra, changed

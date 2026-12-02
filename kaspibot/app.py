@@ -783,6 +783,34 @@ def products_sync_kaspi():
         flash(str(exc), 'error')
     return redirect(url_for('kaspibot.orders_page'))
 
+def import_exact_photos(payload):
+    from kaspibot.services.order_payload import observed_photo
+
+    data = payload.get('data') if isinstance(payload, dict) else None
+    rows = data.get('products') if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError('Ожидается JSON со списком товаров.')
+    photos = {}
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get('MasterProduct'), dict):
+            continue
+        sku = str(row.get('sku') or '').strip()
+        photo = observed_photo({'imageUrl': row['MasterProduct'].get('img')})
+        if not sku or not photo:
+            continue
+        if sku in photos and photos[sku] != photo:
+            raise ValueError('В файле разные фото для одного SKU; фото не изменены.')
+        photos[sku] = photo
+    changed = 0
+    for product in Product.query.all():
+        photo = photos.get(product.sku)
+        if photo and photo != product.image_url:
+            product.image_url = photo
+            changed += 1
+    db.session.commit()
+    return changed
+
+
 @bp.route("/products/import-algatop-json", methods=["POST"])
 def products_import_algatop_json():
     try:
@@ -797,6 +825,10 @@ def products_import_algatop_json():
             return redirect(url_for("kaspibot.products"))
 
         payload = json.loads(raw.decode("utf-8"))
+        if request.form.get('mode') == 'photos':
+            changed = import_exact_photos(payload)
+            flash(f'Фото обновлены по точному SKU: {changed}', 'success')
+            return redirect(url_for('kaspibot.products'))
         updated_count, created_count = update_products_from_algatop_payload(payload)
 
         flash(
@@ -870,11 +902,22 @@ def products():
     from flask import make_response
     catalog_snapshot,catalog_rows=latest_catalog()
     active=Product.query.filter(Product.is_active == True,Product.archived_at.is_(None)).order_by(Product.name.asc(),Product.id.asc()).all()
-    context=catalogue(active,catalog_rows)
+    # The seller's snapshot and the local warehouse are distinct populations.
+    scope = request.args.get('scope')
+    if scope not in ('local', 'xml'):
+        scope = 'xml' if catalog_snapshot else 'local'
+    if scope == 'xml' and catalog_snapshot:
+        ids = [row['product_id'] for row in catalog_rows]
+        listed = Product.query.filter(Product.id.in_(ids)).order_by(Product.name.asc(), Product.id.asc()).all()
+    else:
+        listed = active if scope == 'local' else []
+    context=catalogue(listed,catalog_rows,exact_snapshot=scope == 'xml')
+    context.update(catalog_scope=scope, local_total=len(active))
     observations=latest_observations()
     response=make_response(render_template('kaspibot/products.html',**context,catalog_snapshot=catalog_snapshot,
-        total_products=len(active),total_value=sum(max(0,int(p.stock_qty or 0)-int(p.onway_qty or 0))*int(p.purchase_price or 0) for p in active),
-        parser_results=observations,with_photo=sum(bool(p.image_url) for p in context['products']),
+        total_products=len(listed),total_value=sum(max(0,int(p.stock_qty or 0)-int(p.onway_qty or 0))*int(p.purchase_price or 0) for p in active),
+        parser_results=observations,with_photo=sum(bool(p.image_url) and (
+            scope == 'local' or p.sku == context['catalog_by_product'][p.id]['sku']) for p in context['products']),
         with_parser=sum(p.id in observations for p in context['products'])))
     if request.args.get('view') in ('cards','table'):
         response.set_cookie('ksm_catalog_view',context['catalog_view'],max_age=365*86400,httponly=True,

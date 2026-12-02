@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 import json
+from urllib.parse import urlsplit
 from flask import g
 
 from kaspibot.models import db, Product, ProductAlias, StockMovement, OnwayItem
@@ -87,6 +88,22 @@ class ProductMappingConflict(ValueError):
     """Real observation is valid, but legacy product identity needs reconciliation."""
 
 
+def observed_photo(attrs):
+    # Do not fetch links here or guess based on the product name or numeric SKU.
+    for value in (attrs.get('imageUrl'), attrs.get('photoUrl'), attrs.get('masterImage')):
+        if not isinstance(value, str) or any(ord(c) <= 32 for c in value):
+            continue
+        try:
+            url = urlsplit(value)
+            if (url.scheme == 'https' and url.hostname in ('cdn-kaspi.kz', 'resources.cdn-kaspi.kz')
+                    and url.port in (None, 443) and url.username is None and url.password is None
+                    and url.path.startswith('/shop/medias/')):
+                return value
+        except ValueError:
+            continue
+    return None
+
+
 def resolve_product(line):
     sku=line['merchant_sku']
     code=line.get('kaspi_code')
@@ -150,6 +167,13 @@ def resolve_product(line):
             product.kaspi_product_id=code
     if line.get('category') and not product.category_name:
         product.category_name=line['category']
+    if sku and product.sku == sku:
+        raw = line.get('raw_json') or {}
+        for key in ('merchant_product', 'master_product'):
+            photo = observed_photo((raw.get(key) or {}).get('attributes') or {})
+            if photo:
+                product.image_url = photo
+                break
     product.last_synced_at=datetime.now(timezone.utc).replace(tzinfo=None)
     product.kaspi_raw_json=json.dumps(line['raw_json'],ensure_ascii=False)
     # Orders do not establish current offer price, purchase cost or physical stock.

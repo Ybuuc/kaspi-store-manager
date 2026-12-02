@@ -91,6 +91,9 @@ def export_from_page(context, page, merchant_id, timeout=180, on_authenticated=N
     deadline = time.monotonic() + timeout
     downloads, bodies, links, observations = [], [], [], []
 
+    def remaining_ms(cap):
+        return max(1, min(cap, int((deadline - time.monotonic()) * 1000)))
+
     def observe(response):
         url = urlsplit(response.url)
         if url.hostname != 'mc.shop.kaspi.kz' or not url.path.startswith(EXPORT_PATH):
@@ -147,7 +150,7 @@ def export_from_page(context, page, merchant_id, timeout=180, on_authenticated=N
         diagnostics.mark('merchant_verified')
         if on_authenticated is not None:
             on_authenticated()
-        action.click()
+        action.click(timeout=remaining_ms(10000))
         # The cabinet can download its previous file even when the new export is
         # rejected (for example HTTP 429). Require this click's successful trigger
         # before accepting any downloaded bytes as a newly requested export.
@@ -158,9 +161,16 @@ def export_from_page(context, page, merchant_id, timeout=180, on_authenticated=N
         def is_trigger(response):
             url = urlsplit(response.url)
             return url.hostname == 'mc.shop.kaspi.kz' and url.path == EXPORT_PATH + 'trigger'
-        remaining_ms = max(1, min(15000, int((deadline-time.monotonic())*1000)))
-        with page.expect_response(is_trigger, timeout=remaining_ms) as triggered:
-            page.get_by_text('Скачать прайс-лист в XML', exact=True).click()
+        try:
+            with page.expect_response(is_trigger, timeout=remaining_ms(45000)) as triggered:
+                page.get_by_text('Скачать прайс-лист в XML', exact=True).click(timeout=remaining_ms(10000))
+        except BrowserTimeout:
+            failure = diagnostics.failure()
+            if failure is not None:
+                raise failure from None
+            # The click may have reached Kaspi. Do not trigger another export in this cycle.
+            raise ExportError('не получено подтверждение запуска выгрузки; прежний XML сохранён.',
+                              'trigger_unconfirmed') from None
         diagnostics.mark('export_trigger_received')
         trigger_status = triggered.value.status
         if trigger_status == 429:
@@ -187,7 +197,15 @@ def export_from_page(context, page, merchant_id, timeout=180, on_authenticated=N
                 if url in attempted:
                     continue
                 attempted.add(url)
-                response = context.request.get(url, max_redirects=0, timeout=15000)
+                if time.monotonic() >= deadline:
+                    break
+                try:
+                    response = context.request.get(url, max_redirects=0, timeout=remaining_ms(5000))
+                except BrowserTimeout:
+                    continue  # The UI may still deliver the file independently.
+                if response.status == 429:
+                    raise ExportError('Kaspi ограничил скачивание (HTTP 429); прежний XML сохранён.',
+                                      'rate_limited', response.headers.get('retry-after'))
                 if response.status == 200:
                     data = response.body()
                     if len(data) <= LIMIT and is_xml(data):
