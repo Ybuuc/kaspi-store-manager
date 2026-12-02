@@ -11,7 +11,7 @@
     document.getElementById('assistantWelcome')?.remove();
     const article=document.createElement('article');article.className='assistant-message '+role;
     const label=document.createElement('strong');label.textContent=role==='user'?t('Вы'):t('Помощник');
-    const body=document.createElement('div');body.textContent=text;article.append(label,body);box.append(article);box.scrollTop=box.scrollHeight;
+    const body=document.createElement('div');if(role==='assistant')window.KSMFormat.render(body,text);else body.textContent=text;article.append(label,body);box.append(article);box.scrollTop=box.scrollHeight;
   }
   try{const saved=JSON.parse(sessionStorage.getItem(key)||'[]');if(Array.isArray(saved))history=saved.filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.text==='string').slice(-12);history.forEach(x=>add(x.role,x.text));}catch(_){}
   function safeLink(item){const a=document.createElement('a');a.textContent=item.title||item.label||'';if(typeof item.url==='string'&&/^\/(?!\/)/.test(item.url))a.href=item.url;return a;}

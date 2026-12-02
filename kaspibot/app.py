@@ -2599,7 +2599,7 @@ def api_onway():
 def chat_page():
     from kaspibot.services.management_assistant import provider_status
     from kaspibot.i18n import translate as t
-    prompts = [t('Что проверить в магазине сегодня?'), t('Какие товары нужно заказать?'),
+    prompts = [t('Что проверить в магазине сегодня?'), t('Покажи товары без фото'),
                t('Почему XML не обновляется?'), t('Как оценить прибыль магазина?')]
     return render_template('kaspibot/chat.html', provider=provider_status(), prompts=prompts)
 
@@ -2630,3 +2630,16 @@ def api_chat():
             return jsonify(reference)
     selected = 'kk' if any(c in message for c in 'әғқңөұүһіӘҒҚҢӨҰҮҺІ') else language()
     return jsonify(answer(message, history, selected))
+
+
+@bp.get('/products/<int:product_id>/photo/<filename>')
+def product_photo(product_id, filename):
+    from flask import abort, send_from_directory
+    from kaspibot.services.product_photos import folder, valid_filename
+    product = db.get_or_404(Product, product_id)
+    if not valid_filename(filename) or product.image_url != request.path:
+        abort(404)
+    response = send_from_directory(folder(), filename)
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['Cache-Control'] = 'private, max-age=3600'
+    return response

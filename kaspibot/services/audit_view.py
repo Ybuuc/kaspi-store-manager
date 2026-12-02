@@ -2,11 +2,11 @@
 import json
 from decimal import Decimal, InvalidOperation
 
-ACTION_LABELS = {'create': 'Создание товара', 'edit': 'Изменение карточки', 'update': 'Обновление товара',
+ACTION_LABELS = {'image_url': 'Изменение фото', 'create': 'Создание товара', 'edit': 'Изменение карточки', 'update': 'Обновление товара',
                  'price': 'Изменение цены', 'stock_qty': 'Изменение остатка', 'threshold': 'Порог остатка',
                  'archive': 'Архивирование', 'restore': 'Восстановление', 'stock': 'Изменение остатка',
                  'name': 'Изменение названия', 'sku': 'Изменение SKU', 'purchase_price': 'Изменение закупочной цены'}
-FIELDS = {'name': 'Название', 'sku': 'SKU', 'category_name': 'Категория', 'category': 'Категория',
+FIELDS = {'image_url': 'Фото товара', 'name': 'Название', 'sku': 'SKU', 'category_name': 'Категория', 'category': 'Категория',
           'price_cents': 'Цена', 'current_price': 'Цена Kaspi', 'stock_qty': 'Остаток',
           'reserved_qty': 'Резерв', 'onway_qty': 'В пути', 'purchase_price': 'Закупочная цена',
           'low_stock_threshold': 'Порог остатка', 'inventory_source': 'Источник учёта',

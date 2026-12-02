@@ -146,6 +146,11 @@ def answer(message, history, language):
         sources=[dict(title=t('Снимок XML'), value=facts['catalog_date'] or t('Нет данных')),
                  dict(title=t('Данные заказов'), value=facts['channels'].get('api', {}).get('last_data_at') or t('Нет данных'))],
         low_stock=low, provider=provider_status(), notice='')
+    from kaspibot.services.assistant_catalog import lookup
+    catalogue = lookup(message)
+    if catalogue:
+        output.update(catalogue)
+        return output
     if not output['provider']['ready']:
         output['notice'] = t('Ключ Gemini не принят. Работает локальный разбор; обновите ключ в настройках сервера.') if output['provider']['key_rejected'] else t('Внешний ИИ не подключён. Показан локальный разбор данных магазина.')
         return output

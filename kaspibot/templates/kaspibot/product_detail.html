@@ -8,6 +8,9 @@
   <h4>{{ seller.model if seller else product.name }}</h4>
 </div>
 <p class="muted">SKU: {{ seller.sku if seller else (product.sku or _('не указан')) }}</p>
+{% if g.user['role']=='admin' and product.sku and not product.archived_at %}
+<details class="catalog-tools photo-tools"><summary>{{ _('Добавить или заменить фото') }}</summary><p>{{ _('Загрузите фото именно этого товара. Оно будет привязано к SKU:') }} <b>{{ product.sku }}</b></p><form method="post" enctype="multipart/form-data" action="{{ url_for('kaspibot_catalog.upload_photo',product_id=product.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="sku" value="{{ product.sku }}"><label for="productPhoto">{{ _('Фото товара') }}</label><input id="productPhoto" type="file" name="photo" accept="image/png,image/jpeg,image/webp" required class="form-control"><button class="btn btn-primary btn-sm" type="submit">{{ _('Сохранить фото') }}</button><small>{{ _('PNG, JPEG или WebP до 2 МБ.') }}</small></form></details>
+{% endif %}
 {% set p=product %}{% include 'kaspibot/seller_metrics.html' %}
 
 {% if config.DEMO_MODE %}
