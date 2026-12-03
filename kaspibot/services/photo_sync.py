@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 import requests
-from flask import current_app
+from flask import current_app, has_app_context
 from sqlalchemy.exc import SQLAlchemyError
 
 from kaspibot.models import db, Product, KaspiOrderSync, SellerCatalogImport, SellerCatalogOffer
@@ -255,24 +255,64 @@ def read_public(session, url, *, code=None, image=False):
     raise PhotoError('too_many_redirects', 86400)
 
 
-def fetch_photo(candidate):
-    with requests.Session() as session:
-        session.trust_env = False
-        html, final_url = read_public(session, candidate['url'], code=candidate['kaspi_id'])
-        text = html.decode('utf-8', errors='replace')
-        if re.search(r'<title[^>]*>[^<]*(?:captcha|access denied|доступ ограничен)', text, re.I):
-            raise PhotoError('access_blocked', 3600, True)
-        image_url = extract_photo(text, final_url, candidate['kaspi_id'])
-        data, actual_image = read_public(session, image_url, image=True)
+@contextmanager
+def public_client(existing=None):
+    if existing is not None:
+        yield existing
+    else:
+        with requests.Session() as session:
+            session.trust_env = False
+            yield session
+
+
+def cached_page(candidate):
+    if not has_app_context():
+        return None
+    path = private()/'photo-page-cache'/(candidate['kaspi_id']+'.json')
+    try:
+        if path.stat().st_size > 8192:
+            return None
+        value = json.loads(path.read_text(encoding='utf-8'))
+        if (value['kaspi_id'] == candidate['kaspi_id'] and value['expires_at'] > time.time()
+                and valid_card(value['source_url'], candidate['kaspi_id'])
+                and trusted_image(value['image_url']) and re.fullmatch('[0-9a-f]{64}',value['page_sha256'])):
+            return value
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def fetch_photo(candidate, session=None):
+    with public_client(session) as client:
+        page = cached_page(candidate)
+        if page is None:
+            try:
+                html, final_url = read_public(client, candidate['url'], code=candidate['kaspi_id'])
+                text = html.decode('utf-8', errors='replace')
+                if re.search(r'<title[^>]*>[^<]*(?:captcha|access denied|доступ ограничен)', text, re.I):
+                    raise PhotoError('access_blocked', 3600, True)
+                image_url = extract_photo(text, final_url, candidate['kaspi_id'])
+                metadata = PageMetadata()
+                metadata.feed(text)
+                page = dict(kaspi_id=candidate['kaspi_id'], source_url=urljoin(final_url, metadata.canonical[0]),
+                            image_url=image_url, page_sha256=hashlib.sha256(html).hexdigest(), expires_at=time.time()+3600)
+                if has_app_context():
+                    atomic_write(private()/'photo-page-cache'/(candidate['kaspi_id']+'.json'),json.dumps(page).encode())
+            except PhotoError as error:
+                error.stage = 'public_page'
+                raise
         try:
+            data, actual_image = read_public(client, page['image_url'], image=True)
             extension, _ = image_type(data)
+        except PhotoError as error:
+            error.stage = 'cdn_image'
+            raise
         except ValueError:
-            raise PhotoError('invalid_image', 86400) from None
-        metadata = PageMetadata()
-        metadata.feed(text)
-        canonical = urljoin(final_url, metadata.canonical[0])
-        return dict(data=data, extension=extension, source_url=canonical, image_url=actual_image,
-                    page_sha256=hashlib.sha256(html).hexdigest())
+            error = PhotoError('invalid_image', 86400)
+            error.stage = 'cdn_image'
+            raise error from None
+        return dict(data=data, extension=extension, source_url=page['source_url'], image_url=actual_image,
+                    page_sha256=page['page_sha256'])
 
 
 def backup_once():
@@ -331,42 +371,60 @@ def run_once(limit=2, skus=None):
     with lease() as acquired:
         if not acquired:
             return dict(state='running', loaded=0)
-        state = load_state()
-        if skus:
-            state['priority'] = list(dict.fromkeys(list(skus)+state.get('priority', [])))[:100]
-            save_state(state)
-        now = time.time()
-        if state.get('next_attempt', 0) > now:
-            return public_status(state)
-        candidates = confirmed_candidates()
-        state['eligible'] = len(candidates)
-        items = state.setdefault('items', {})
-        priority = state.get('priority', [])
-        candidates.sort(key=lambda c: (priority.index(c['sku']) if c['sku'] in priority else len(priority), items.get(str(c['product_id']), {}).get('attempted_at', 0), c['product_id']))
-        def due(candidate):
-            entry = items.get(str(candidate['product_id']), {})
-            changed_parser = entry.get('state') in ('no_verified_photo', 'unverified_page') and entry.get('format_version', 0) != FORMAT_VERSION
-            return entry.get('next_attempt', 0) <= now or changed_parser
-        ready = [c for c in candidates if due(c)]
-        if skus:
-            ready = [c for c in ready if c['sku'] in skus]
-        loaded, errors, attempted = 0, 0, 0
-        state.update(state='waiting', last_error=None)
+        return _run_owned(limit, skus)
+
+
+def _run_owned(limit=2, skus=None, pacing_seconds=60):
+    """One pass for a caller already holding lease(); never bypasses deadlines."""
+    pacing_seconds = max(10, min(60, int(pacing_seconds)))
+    state = load_state()
+    if skus:
+        state['priority'] = list(dict.fromkeys(list(skus)+state.get('priority', [])))[:100]
+        save_state(state)
+    now = time.time()
+    # Migrate old global network pauses; preserve per-item and server deadlines.
+    if state.get('network_policy', 1) < 3:
+        if state.get('state') == 'network_error':
+            state['next_attempt'] = 0
+        state.update(network_policy=3, network_streak=0)
+        save_state(state)
+    if state.get('next_attempt', 0) > now:
+        return public_status(state)
+    candidates = confirmed_candidates()
+    state['eligible'] = len(candidates)
+    items = state.setdefault('items', {})
+    priority = state.get('priority', [])
+    candidates.sort(key=lambda c: (priority.index(c['sku']) if c['sku'] in priority else len(priority), items.get(str(c['product_id']), {}).get('attempted_at', 0), c['product_id']))
+    def due(candidate):
+        entry = items.get(str(candidate['product_id']), {})
+        changed_parser = entry.get('state') in ('no_verified_photo', 'unverified_page') and entry.get('format_version', 0) != FORMAT_VERSION
+        return entry.get('next_attempt', 0) <= now or changed_parser
+    ready = [c for c in candidates if due(c)]
+    if skus:
+        ready = [c for c in ready if c['sku'] in skus]
+    loaded, errors, attempted = 0, 0, 0
+    state.update(state='waiting', last_error=None)
+    with public_client() as client:
         for candidate in ready[:max(1, min(limit, 5))]:
             attempted += 1
             entry = dict(attempted_at=time.time(), kaspi_id=candidate['kaspi_id'], format_version=FORMAT_VERSION)
             state.update(state='running', last_attempt=time.time())
             save_state(state)
             try:
-                fetched = fetch_photo(candidate)
+                fetched = fetch_photo(candidate, session=client)
                 success = apply_photo(candidate, fetched)
                 loaded += int(success)
+                state['network_streak'] = 0
                 entry.update(state='loaded' if success else 'skipped', next_attempt=time.time()+86400)
             except PhotoError as error:
                 errors += 1
-                entry.update(state=error.code, next_attempt=time.time()+error.retry_seconds)
+                entry.update(state=error.code, next_attempt=time.time()+error.retry_seconds, stage=getattr(error,'stage',''))
                 state.update(last_error=error.code)
-                if error.stop:
+                if error.code == 'network_error':
+                    state['network_streak'] = state.get('network_streak', 0) + 1
+                else:
+                    state['network_streak'] = 0
+                if error.stop and error.code != 'network_error':
                     state.update(state=error.code, next_attempt=entry['next_attempt'])
             except (OSError, sqlite3.Error, SQLAlchemyError):
                 errors += 1
@@ -376,13 +434,14 @@ def run_once(limit=2, skus=None):
             save_state(state)
             if state.get('next_attempt', 0) > time.time():
                 break
-        if state.get('next_attempt', 0) <= time.time():
-            next_item = min((entry.get('next_attempt', 0) for entry in items.values() if entry.get('state') not in ('loaded', 'skipped')), default=0)
-            state['next_attempt'] = max(time.time()+60, min(next_item, time.time()+3600)) if candidates and not ready else time.time()+60
-            state['state'] = 'partial' if errors else 'success' if loaded else 'waiting'
-        state.update(loaded=loaded, attempted=attempted, errors=errors, updated_at=time.time())
-        save_state(state)
-        return public_status(state)
+    if state.get('next_attempt', 0) <= time.time():
+        next_item = min((entry.get('next_attempt', 0) for entry in items.values() if entry.get('state') not in ('loaded', 'skipped')), default=0)
+        state['next_attempt'] = max(time.time()+pacing_seconds, min(next_item, time.time()+3600)) if candidates and not ready else time.time()+pacing_seconds
+        state['state'] = 'partial' if errors else 'success' if loaded else 'waiting'
+    state.update(loaded=loaded, attempted=attempted, errors=errors, updated_at=time.time())
+    save_state(state)
+    return public_status(state)
+
 
 
 def public_status(state=None):
@@ -392,7 +451,7 @@ def public_status(state=None):
     if latest:
         rows = db.session.query(Product.image_url).join(SellerCatalogOffer, (Product.id == SellerCatalogOffer.product_id) & (Product.sku == SellerCatalogOffer.sku)).filter(SellerCatalogOffer.import_id == latest.id).all()
         total, with_photo = len(rows), sum(bool(row[0]) for row in rows)
-    messages = {'network_error': 'Публичные карточки Kaspi недоступны. Фото будут проверены повторно.',
+    messages = {'network_error': 'Часть фото не загрузилась из-за сети. Повтор по расписанию.',
                 'access_blocked': 'Kaspi ограничил доступ к публичным карточкам. Проверка фото отложена.',
                 'rate_limited': 'Kaspi ограничил частоту запросов фото. Проверка отложена.',
                 'storage_error': 'Не удалось сохранить фото. Проверка отложена.'}

@@ -24,7 +24,7 @@ def png(color):
     return b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',16,16,8,2,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'')
 
 
-def source(candidate):
+def source(candidate, session=None):
     return dict(data=png((20,70,180) if candidate['kaspi_id']=='1001' else (180,40,50)),extension='png',
                 source_url='https://kaspi.kz/shop/p/-'+candidate['kaspi_id']+'/',image_url=CDN)
 
@@ -128,6 +128,20 @@ class PhotoSyncTests(unittest.TestCase):
         self.assertEqual(session.get.call_count,2)
         self.assertFalse(session.trust_env)
 
+    def test_verified_page_cache_retries_image_without_reloading_public_page(self):
+        from unittest.mock import MagicMock
+        session=MagicMock()
+        data=png((70,40,90))
+        candidate=dict(kaspi_id='1001',url='https://kaspi.kz/shop/p/-1001/')
+        session.get.side_effect=[Response(page_html().encode()),requests.exceptions.ReadTimeout(),Response(data,mime='image/png')]
+        with self.app.app_context():
+            with self.assertRaises(PhotoError) as failure:
+                fetch_photo(candidate,session=session)
+            self.assertEqual(failure.exception.stage,'cdn_image')
+            fetched=fetch_photo(candidate,session=session)
+            self.assertEqual(fetched['data'],data)
+            self.assertEqual(session.get.call_count,3)
+
     def test_loading_two_variants_changes_only_missing_photos_and_records_provenance(self):
         with self.app.app_context():
             before=[(p.id,p.sku,p.name,p.current_price,p.stock_qty,p.reserved_qty,p.onway_qty,p.purchase_price,p.inventory_source) for p in Product.query.order_by(Product.id)]
@@ -161,13 +175,43 @@ class PhotoSyncTests(unittest.TestCase):
         with self.app.app_context():
             with patch('kaspibot.services.photo_sync.fetch_photo',side_effect=PhotoError('network_error',900,True)) as read:
                 result=run_once(skus=['M-1','XL-1'])
-                self.assertEqual(result['state'],'network_error')
+                self.assertEqual(result['state'],'partial')
                 self.assertEqual(result['loaded'],0)
                 run_once()
                 public_status()
-                self.assertEqual(read.call_count,1)
+                self.assertEqual(read.call_count,2)
             self.assertGreater(load_state()['next_attempt'],load_state()['last_attempt'])
             self.assertIsNone(db.session.get(Product,self.ids['M-1']).image_url)
+
+    def test_single_network_failure_does_not_block_next_variant(self):
+        def fetch(candidate, session=None):
+            if candidate['sku']=='M-1':
+                raise PhotoError('network_error',900,True)
+            return source(candidate)
+        with self.app.app_context(),patch('kaspibot.services.photo_sync.fetch_photo',side_effect=fetch):
+            result=run_once(skus=['M-1','XL-1'])
+            self.assertEqual(result['loaded'],1)
+            self.assertEqual(result['attempted'],2)
+            self.assertIsNone(db.session.get(Product,self.ids['M-1']).image_url)
+            self.assertTrue(db.session.get(Product,self.ids['XL-1']).image_url)
+
+    def test_network_failures_keep_item_deadlines_but_server_limits_stop_immediately(self):
+        with self.app.app_context():
+            db.session.get(Product,self.ids['S-1']).image_url=None
+            db.session.commit()
+            with patch('kaspibot.services.photo_sync.fetch_photo',side_effect=PhotoError('network_error',900,True)) as read:
+                result=run_once(limit=5)
+                self.assertEqual(result['state'],'partial')
+                self.assertEqual(read.call_count,3)
+                self.assertLess(load_state()['next_attempt']-load_state()['last_attempt'],100)
+            state=load_state()
+            state.update(next_attempt=0,items={},network_streak=0)
+            from kaspibot.services.photo_sync import save_state
+            save_state(state)
+            with patch('kaspibot.services.photo_sync.fetch_photo',side_effect=PhotoError('rate_limited',7200,True)) as read:
+                result=run_once(limit=5)
+                self.assertEqual(result['state'],'rate_limited')
+                self.assertEqual(read.call_count,1)
 
     def test_429_respects_retry_after_and_preserves_source_limits(self):
         from unittest.mock import MagicMock
@@ -181,6 +225,14 @@ class PhotoSyncTests(unittest.TestCase):
         with self.assertRaises(PhotoError) as error:
             read_public(session,'https://kaspi.kz/shop/p/-1001/',code='1001')
         self.assertEqual(str(error.exception),'network_error')
+
+    def test_operator_pacing_never_shortens_server_cooldown(self):
+        from kaspibot.services.photo_sync import _run_owned,lease
+        import time
+        with self.app.app_context(),lease() as acquired,patch('kaspibot.services.photo_sync.fetch_photo',side_effect=PhotoError('rate_limited',7200,True)):
+            self.assertTrue(acquired)
+            _run_owned(limit=5,pacing_seconds=10)
+            self.assertGreaterEqual(load_state()['next_attempt']-time.time(),7199)
 
     def test_order_sync_never_overwrites_existing_photo(self):
         with self.app.app_context():
