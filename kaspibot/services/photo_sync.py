@@ -447,7 +447,7 @@ def run_once(limit=2, skus=None):
         return _run_owned(limit, skus)
 
 
-def _run_owned(limit=2, skus=None, pacing_seconds=60):
+def _run_owned(limit=2, skus=None, pacing_seconds=60, session=None):
     """One pass for a caller already holding lease(); never bypasses deadlines."""
     pacing_seconds = max(10, min(60, int(pacing_seconds)))
     state = load_state()
@@ -483,7 +483,7 @@ def _run_owned(limit=2, skus=None, pacing_seconds=60):
         ready = [c for c in ready if c['sku'] in skus]
     loaded, errors, attempted = 0, 0, 0
     state.update(state='waiting', last_error=None)
-    with public_client() as client:
+    with public_client(session) as client:
         for candidate in ready[:max(1, min(limit, 5))]:
             attempted += 1
             entry = dict(attempted_at=time.time(), kaspi_id=candidate['kaspi_id'], format_version=FORMAT_VERSION, transport_version=2)

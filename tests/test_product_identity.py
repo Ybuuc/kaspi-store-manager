@@ -90,3 +90,22 @@ class ProductIdentityTests(unittest.TestCase):
             self.assertEqual((old.kaspi_product_id,old.stock_qty),('1004',17))
             candidate=next(c for c in confirmed_candidates() if c['sku']=='LEGACY')
             self.assertTrue(apply_photo(candidate,source(candidate)))
+
+    def test_shared_client_reuse_keeps_server_pause(self):
+        import time
+        from unittest.mock import MagicMock
+        from kaspibot.services.photo_sync import _run_owned, load_state, save_state
+        with self.app.app_context(), patch('kaspibot.services.product_identity.resource', side_effect=self.responses()):
+            confirm_hint('LEGACY', '1004')
+            shared = MagicMock()
+            with patch('kaspibot.services.photo_sync.fetch_photo', side_effect=source) as fetch:
+                _run_owned(limit=1, skus=['LEGACY'], session=shared)
+                self.assertIs(fetch.call_args.kwargs['session'], shared)
+                state = load_state()
+                deadline = time.time()+3600
+                state.update(state='rate_limited', next_attempt=deadline)
+                save_state(state)
+                _run_owned(limit=1, skus=['M-1'], session=shared)
+                self.assertEqual(fetch.call_count, 1)
+                self.assertEqual(load_state()['next_attempt'], deadline)
+            shared.close.assert_not_called()
