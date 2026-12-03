@@ -134,7 +134,7 @@ class PhotoSyncTests(unittest.TestCase):
         data=png((70,40,90))
         candidate=dict(kaspi_id='1001',url='https://kaspi.kz/shop/p/-1001/')
         session.get.side_effect=[Response(page_html().encode()),requests.exceptions.ReadTimeout(),Response(data,mime='image/png')]
-        with self.app.app_context():
+        with self.app.app_context(),patch('kaspibot.services.photo_sync.resolve_cdn_addresses',return_value=[]):
             with self.assertRaises(PhotoError) as failure:
                 fetch_photo(candidate,session=session)
             self.assertEqual(failure.exception.stage,'cdn_image')
@@ -233,6 +233,44 @@ class PhotoSyncTests(unittest.TestCase):
             self.assertTrue(acquired)
             _run_owned(limit=5,pacing_seconds=10)
             self.assertGreaterEqual(load_state()['next_attempt']-time.time(),7199)
+
+    def test_cdn_failover_retains_source_url_and_tls_and_never_bypasses_denial(self):
+        from unittest.mock import MagicMock
+        from kaspibot.services.photo_sync import read_verified_image
+        client=MagicMock()
+        with patch('kaspibot.services.photo_sync.read_public',side_effect=[PhotoError('network_error'),(b'photo',CDN)]) as read, \
+                patch('kaspibot.services.photo_sync.resolve_cdn_addresses',return_value=['93.184.216.34']):
+            self.assertEqual(read_verified_image(client,CDN),(b'photo',CDN))
+            self.assertEqual(read.call_count,2)
+            self.assertTrue(all(call.args[1]==CDN for call in read.call_args_list))
+            adapter=client.mount.call_args.args[1]
+            self.assertEqual(adapter.hostname,'resources.cdn-kaspi.kz')
+        for code in ['rate_limited','access_blocked']:
+            with patch('kaspibot.services.photo_sync.read_public',side_effect=PhotoError(code)), \
+                    patch('kaspibot.services.photo_sync.resolve_cdn_addresses') as dns:
+                with self.assertRaises(PhotoError):
+                    read_verified_image(client,CDN)
+                dns.assert_not_called()
+
+    def test_dns_rejects_non_public_addresses_and_keeps_server_deadline_on_upgrade(self):
+        from unittest.mock import MagicMock
+        import time
+        from kaspibot.services.photo_sync import resolve_cdn_addresses,save_state
+        resolver=MagicMock()
+        resolver.__enter__.return_value=resolver
+        response={'Status':0,'Answer':[{'type':1,'data':'127.0.0.1','TTL':30},{'type':1,'data':'93.184.216.34','TTL':30}]}
+        resolver.get.return_value=Response(json.dumps(response).encode())
+        with patch('kaspibot.services.photo_sync.requests.Session',return_value=resolver):
+            self.assertEqual(resolve_cdn_addresses('resources.cdn-kaspi.kz'),['93.184.216.34'])
+        self.assertEqual(resolve_cdn_addresses('outside.invalid'),[])
+        with self.app.app_context():
+            state=load_state()
+            state.update(state='rate_limited',next_attempt=time.time()+7200,transport_version=1)
+            save_state(state)
+            with patch('kaspibot.services.photo_sync.fetch_photo') as fetch:
+                run_once()
+                fetch.assert_not_called()
+                self.assertGreater(load_state()['next_attempt']-time.time(),7199)
 
     def test_order_sync_never_overwrites_existing_photo(self):
         with self.app.app_context():

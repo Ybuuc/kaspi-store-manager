@@ -1,5 +1,6 @@
 """Fetch missing photos only through an API-proven seller SKU -> public ID binding."""
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -19,6 +20,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from kaspibot.models import db, Product, KaspiOrderSync, SellerCatalogImport, SellerCatalogOffer
 from kaspibot.services.catalog_source import atomic_write
+from kaspibot.services.catalog_download import PinnedAddressAdapter
 from kaspibot.services.kaspi_parser import extract_product_id
 from kaspibot.services.product_photos import folder as photo_folder, image_type, MAX_PHOTO
 
@@ -255,6 +257,71 @@ def read_public(session, url, *, code=None, image=False):
     raise PhotoError('too_many_redirects', 86400)
 
 
+def resolve_cdn_addresses(host):
+    """Alternative public DNS route; original Host/SNI and TLS validation are retained."""
+    if host not in ('resources.cdn-kaspi.kz', 'cdn-kaspi.kz'):
+        return []
+    cache = current_app.extensions.setdefault('photo_cdn_dns', {}) if has_app_context() else {}
+    if cache.get(host, {}).get('expires_at', 0) > time.time():
+        return cache[host]['addresses']
+    try:
+        with requests.Session() as resolver:
+            resolver.trust_env = False
+            with resolver.get('https://dns.google/resolve', params={'name': host, 'type': 'A'},
+                              timeout=(3, 8), allow_redirects=False, verify=True, stream=True) as response:
+                if response.status_code != 200:
+                    return []
+                body = bytearray()
+                for chunk in response.iter_content(4096):
+                    body.extend(chunk)
+                    if len(body) > 32768:
+                        return []
+                value = json.loads(body)
+        if value.get('Status') != 0:
+            return []
+        addresses, ttls = [], []
+        for answer in value.get('Answer', []):
+            if answer.get('type') != 1:
+                continue
+            address = ipaddress.ip_address(answer['data'])
+            if address.version == 4 and address.is_global:
+                addresses.append(str(address))
+                ttls.append(max(1, min(300, int(answer.get('TTL', 30)))))
+        addresses = list(dict.fromkeys(addresses))[:2]
+        if addresses:
+            cache[host] = dict(addresses=addresses, expires_at=time.time()+min(ttls))
+        return addresses
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return []
+
+
+def read_verified_image(client, url):
+    try:
+        return read_public(client, url, image=True)
+    except PhotoError as error:
+        if error.code != 'network_error':
+            raise  # Never retry an explicit denial or rate limit on another node.
+        original_error = error
+    host = urlsplit(url).hostname
+    prefix = 'https://'+host+'/'
+    old_adapter = client.get_adapter(url)
+    for address in resolve_cdn_addresses(host):
+        adapter = PinnedAddressAdapter(address, host)
+        client.mount(prefix, adapter)
+        try:
+            result = read_public(client, url, image=True)
+        except PhotoError as error:
+            client.mount(prefix, old_adapter)
+            adapter.close()
+            if error.code != 'network_error':
+                raise
+        else:
+            if isinstance(old_adapter, PinnedAddressAdapter):
+                old_adapter.close()
+            return result
+    raise original_error
+
+
 @contextmanager
 def public_client(existing=None):
     if existing is not None:
@@ -302,7 +369,7 @@ def fetch_photo(candidate, session=None):
                 error.stage = 'public_page'
                 raise
         try:
-            data, actual_image = read_public(client, page['image_url'], image=True)
+            data, actual_image = read_verified_image(client, page['image_url'])
             extension, _ = image_type(data)
         except PhotoError as error:
             error.stage = 'cdn_image'
@@ -388,6 +455,11 @@ def _run_owned(limit=2, skus=None, pacing_seconds=60):
             state['next_attempt'] = 0
         state.update(network_policy=3, network_streak=0)
         save_state(state)
+    if state.get('transport_version', 1) < 2:
+        if state.get('state') in ('waiting', 'success', 'partial', 'running', 'network_error'):
+            state['next_attempt'] = 0
+        state['transport_version'] = 2
+        save_state(state)
     if state.get('next_attempt', 0) > now:
         return public_status(state)
     candidates = confirmed_candidates()
@@ -398,7 +470,8 @@ def _run_owned(limit=2, skus=None, pacing_seconds=60):
     def due(candidate):
         entry = items.get(str(candidate['product_id']), {})
         changed_parser = entry.get('state') in ('no_verified_photo', 'unverified_page') and entry.get('format_version', 0) != FORMAT_VERSION
-        return entry.get('next_attempt', 0) <= now or changed_parser
+        changed_transport = entry.get('state') == 'network_error' and entry.get('transport_version', 1) < 2
+        return entry.get('next_attempt', 0) <= now or changed_parser or changed_transport
     ready = [c for c in candidates if due(c)]
     if skus:
         ready = [c for c in ready if c['sku'] in skus]
@@ -407,7 +480,7 @@ def _run_owned(limit=2, skus=None, pacing_seconds=60):
     with public_client() as client:
         for candidate in ready[:max(1, min(limit, 5))]:
             attempted += 1
-            entry = dict(attempted_at=time.time(), kaspi_id=candidate['kaspi_id'], format_version=FORMAT_VERSION)
+            entry = dict(attempted_at=time.time(), kaspi_id=candidate['kaspi_id'], format_version=FORMAT_VERSION, transport_version=2)
             state.update(state='running', last_attempt=time.time())
             save_state(state)
             try:
