@@ -117,15 +117,20 @@ def confirmed_candidates():
     latest = SellerCatalogImport.query.order_by(SellerCatalogImport.source_date.desc(), SellerCatalogImport.id.desc()).first()
     if not latest:
         return []
+    from kaspibot.services.product_identity import verified_bindings
+    verified = verified_bindings(latest.merchant_id)
+    for sku, code in verified.items():
+        ids[sku].add(code)
     result = []
     for offer in SellerCatalogOffer.query.filter_by(import_id=latest.id):
         product = db.session.get(Product, offer.product_id)
         if not product or product.image_url or product.archived_at or product.sku != offer.sku:
             continue
-        code = str(product.kaspi_product_id or '')
-        if ids[product.sku] != {code} or (product.id, product.sku, code) not in witnesses:
+        code = str(product.kaspi_product_id or verified.get(product.sku) or '')
+        if ids[product.sku] != {code} or ((product.id, product.sku, code) not in witnesses and verified.get(product.sku) != code):
             continue
         result.append(dict(product_id=product.id, sku=product.sku, kaspi_id=code,
+                           evidence='exact_seller_sku_in_kaspi_product_api' if verified.get(product.sku) == code else 'exact_seller_sku_in_kaspi_order_api',
                            url=product.kaspi_url if valid_card(product.kaspi_url, code) else 'https://kaspi.kz/shop/p/-'+code+'/'))
     return result
 
@@ -414,17 +419,18 @@ def apply_photo(candidate, fetched):
     try:
         db.session.execute(db.text('BEGIN IMMEDIATE'))
         product = db.session.get(Product, candidate['product_id'], populate_existing=True)
-        if not product or product.image_url or product.sku != candidate['sku'] or product.kaspi_product_id != candidate['kaspi_id']:
+        if not product or product.image_url or product.sku != candidate['sku'] or (product.kaspi_product_id and product.kaspi_product_id != candidate['kaspi_id']):
             db.session.rollback()
             return False
-        if not any(c['product_id'] == product.id and c['kaspi_id'] == candidate['kaspi_id'] for c in confirmed_candidates()):
+        verified = next((c for c in confirmed_candidates() if c['product_id'] == product.id and c['kaspi_id'] == candidate['kaspi_id']), None)
+        if verified is None:
             db.session.rollback()
             return False
         provenance = {k: fetched[k] for k in ('source_url', 'image_url')}
         if fetched.get('page_sha256'):
             provenance['page_sha256'] = fetched['page_sha256']
         provenance.update(sku=product.sku, kaspi_id=candidate['kaspi_id'], sha256=digest,
-                          fetched_at=datetime.now(timezone.utc).isoformat(), evidence='exact_seller_sku_in_kaspi_order_api')
+                          fetched_at=datetime.now(timezone.utc).isoformat(), evidence=verified['evidence'])
         atomic_write(private()/'photo-provenance'/(str(product.id)+'-'+digest+'.json'), json.dumps(provenance, ensure_ascii=False).encode())
         product.image_url = '/products/'+str(product.id)+'/photo/'+filename
         db.session.commit()  # Standard ORM audit hooks record only the image change.
