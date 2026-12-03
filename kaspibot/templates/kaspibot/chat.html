@@ -1,0 +1,22 @@
+{% extends "kaspibot/base.html" %}
+{% block title %}{{ _("Помощник магазина") }} · Kaspi Stock{% endblock %}
+{% block content %}
+<section id="assistant" class="assistant-page" data-user="{{ g.user['id'] }}">
+  <div class="page-heading"><div><h1>{{ _("Помощник магазина") }}</h1><p>{{ _("Разобраться в цифрах, расставить приоритеты и подготовить следующий шаг.") }}</p></div><span id="assistantMode" class="status-chip {{ 'good' if provider.ready else '' }}">{{ _("Gemini настроен") if provider.ready else _("Локальный разбор") }}</span></div>
+  <div class="assistant-access" aria-label="{{ _('Доступ помощника') }}"><span>{{ _('Поиск товаров') }}</span><span>{{ _('Проверка фото') }}</span><span>{{ _('Анализ остатков') }}</span><span>{{ _('Только чтение') }}</span></div>
+  <div class="assistant-layout"><div class="assistant-main">
+    <div id="chatBox" class="assistant-chat" aria-live="polite" aria-relevant="additions">
+      <div id="assistantWelcome" class="assistant-welcome"><span class="assistant-mark" aria-hidden="true">KS</span><h2>{{ _("С чего начнём сегодня?") }}</h2><p>{{ _("Задайте управленческий вопрос — помощник сверит доступные данные и предложит план проверки.") }}</p>
+        <div class="assistant-prompts">{% for prompt in prompts %}<button type="button" data-assistant-prompt="{{ prompt }}">{{ prompt }} <span aria-hidden="true">↗</span></button>{% endfor %}</div>
+      </div>
+    </div>
+    <div id="assistantNotice" class="assistant-notice" role="status" hidden></div>
+    <form id="chatForm" class="assistant-compose"><label class="visually-hidden" for="chatInput">{{ _("Ваш вопрос") }}</label><textarea id="chatInput" maxlength="2000" rows="2" placeholder="{{ _('Например: что проверить в магазине сегодня?') }}" required></textarea><div class="assistant-compose-bottom"><small>{{ _("Enter — отправить, Shift+Enter — новая строка") }}</small><button id="sendBtn" type="submit" class="btn btn-primary">{{ _("Отправить") }}</button></div></form>
+    <div class="assistant-footer"><span>{{ _("Рекомендации не изменяют товары, цены и остатки автоматически.") }}</span><button id="clearChat" type="button">{{ _("Очистить диалог") }}</button></div>
+  </div><aside class="assistant-context"><h2>{{ _("Основа ответа") }}</h2><p id="assistantContextHint">{{ _("Цифры из вашей базы появятся после вопроса.") }}</p><div id="assistantFacts" class="assistant-facts"></div><div id="assistantSources" class="assistant-sources"></div><div id="assistantActions" class="assistant-actions"></div>
+    <details class="assistant-privacy"><summary>{{ _("Как используются данные") }}</summary><p>{{ _("Gemini получает текст вопроса и обезличенную числовую сводку. Клиенты, адреса, сырые заказы и ключи не передаются из базы. На бесплатном тарифе провайдер может использовать запросы для улучшения сервиса.") }}</p><p>{{ _("Без ключа или при исчерпании квоты работает локальный разбор. Для бесплатного режима используйте проект Google AI Studio без подключённой оплаты.") }}</p></details>
+  </aside></div>
+</section>
+<script src="{{ url_for('static', filename='assistant-format.js', v='20261203') }}" defer></script>
+<script src="{{ url_for('static', filename='assistant.js', v='20261203') }}" defer></script>
+{% endblock %}

@@ -1,4 +1,5 @@
 """Interactive human timing, run both steps with the same scope."""
+
 import argparse
 import json
 from datetime import datetime, timezone
@@ -21,19 +22,30 @@ def main():
     if args.step == "manual":
         print("Закройте готовый отчёт. Используйте GitHub PR и границы из README.")
     else:
-        print("Откройте исходный отчёт модели. Сверьте каждое утверждение и исправьте ошибки.")
+        print(
+            "Откройте исходный отчёт модели. Сверьте каждое утверждение и исправьте ошибки."
+        )
     input("Подготовьте рабочее место. Enter запускает таймер. ")
     start = perf_counter()
     input("Выполните работу в редакторе, сохраните результат. Enter завершает замер. ")
     seconds = round(perf_counter() - start, 2)
-    record = {"seconds": seconds, "utc": datetime.now(timezone.utc).isoformat(),
-              "notes": input("Имя файла с вашим текстом или журналом исправлений: ")}
+    record = {
+        "seconds": seconds,
+        "utc": datetime.now(timezone.utc).isoformat(),
+        "notes": input("Имя файла с вашим текстом или журналом исправлений: "),
+    }
     if args.step == "review":
-        manual = json.loads((args.folder / "manual.json").read_text(encoding="utf-8"))["seconds"]
-        setup = float(input("Другие активные затраты PM на этот выпуск, секунд (0 если нет): "))
+        manual = json.loads((args.folder / "manual.json").read_text(encoding="utf-8"))[
+            "seconds"
+        ]
+        setup = float(
+            input("Другие активные затраты PM на этот выпуск, секунд (0 если нет): ")
+        )
         if setup < 0:
             parser.error("Затраты должны быть неотрицательными.")
-        record.update(other_active_seconds=setup, net_seconds=round(manual - seconds - setup, 2))
+        record.update(
+            other_active_seconds=setup, net_seconds=round(manual - seconds - setup, 2)
+        )
     with target.open("x", encoding="utf-8") as file:
         json.dump(record, file, ensure_ascii=False, indent=2)
     print(record)

@@ -1,0 +1,8 @@
+{% macro prices(prices, large=false) -%}
+{% set amounts=prices.values()|unique|list %}
+<div class="price-summary">
+  <strong class="{{ 'metric-value price' if large else 'price-value' }}">{% if amounts|length==1 %}{{ amounts[0] }} ₸{% else %}{{ amounts|min }}–{{ amounts|max }} ₸{% endif %}</strong>
+  {% if prices|length>1 %}<details class="city-prices"><summary>{{ _('Цены по городам') }} · {{ prices|length }}</summary><div class="city-price-list" tabindex="0" role="region" aria-label="{{ _('Цены по городам') }}">{% for city,price in prices.items() %}<div><span>{{ _('Единая цена') if city=='default' else city }}</span><b>{{ price }} ₸</b></div>{% endfor %}</div></details>
+  {% else %}<span class="metric-subline">{% for city in prices %}{{ _('Единая цена') if city=='default' else _('Город ') ~ city }}{% endfor %}</span>{% endif %}
+</div>
+{%- endmacro %}

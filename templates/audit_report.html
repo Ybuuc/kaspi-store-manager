@@ -1,11 +1,26 @@
-{% extends 'base.html' %}
-{% block title %}Өзгерістер журналы · Kaspi Store Manager{% endblock %}
-{% block content %}
-<section class="panel"><h1>Өзгерістер журналы</h1>
-  {% if entries %}<table><thead><tr><th>Уақыты (UTC)</th><th>Пайдаланушы</th><th>Тауар</th><th>Әрекет</th><th>Бұрын</th><th>Кейін</th></tr></thead><tbody>
-  {% for entry in entries %}<tr><td>{{ entry['occurred_at'] }}</td><td>{{ entry['username'] }}</td><td>{{ entry['name'] }} ({{ entry['sku'] }})</td><td>{{ entry['action'] }}</td><td>{{ entry['old_value'] or '—' }}</td><td>{{ entry['new_value'] }}</td></tr>{% endfor %}
-  </tbody></table>{% else %}<p>Журнал әзірге бос.</p>{% endif %}
-  <p>{% if page > 1 %}<a href="{{ url_for('audit_report', page=page-1) }}">← Алдыңғы бет</a>{% endif %}
-  {% if has_next %}<a href="{{ url_for('audit_report', page=page+1) }}">Келесі бет →</a>{% endif %}</p>
+{% extends 'management_base.html' %}
+{% block title %}{{ _("Журнал изменений") }} · Kaspi Stock{% endblock %}
+{% block management_content %}
+<section class="audit-page">
+  <div class="page-heading"><div><h1>{{ _("Журнал изменений") }}</h1><p>{{ _("Кто, когда и что изменил. История сохраняется без перезаписи.") }}</p></div><span class="status-chip">{{ _("Записей") }}: {{ total }}</span></div>
+  <form method="get" class="audit-filters">
+    <label>{{ _("Поиск") }}<input name="q" value="{{ filters.q }}" placeholder="{{ _('Товар, SKU или пользователь') }}" maxlength="100"></label>
+    <label>{{ _("Действие") }}<select name="action"><option value="">{{ _("Все действия") }}</option>{% for code,label in actions.items() %}<option value="{{ code }}" {% if filters.action==code %}selected{% endif %}>{{ _(label) }}</option>{% endfor %}</select></label>
+    <label>{{ _("С даты") }}<input type="date" name="start" value="{{ filters.start }}"></label>
+    <label>{{ _("По дату") }}<input type="date" name="end" value="{{ filters.end }}"></label>
+    <button type="submit">{{ _("Применить") }}</button><a href="{{ url_for('management.audit_report') }}">{{ _("Сбросить") }}</a>
+  </form>
+  <div class="audit-list">
+  {% for entry in entries %}
+    <article class="audit-entry">
+      <div class="audit-entry-top"><span class="status-chip {{ 'good' if entry.action=='create' else 'warn' if entry.action=='archive' else '' }}">{{ _(entry.action_label) }}</span><time datetime="{{ entry.occurred_at }}Z">{{ entry.occurred_at }} UTC</time><span>{{ entry.username }}</span><span class="audit-id">#{{ entry.id }}</span></div>
+      <h2><a href="{{ url_for('management.product_detail',product_id=entry.product_id) }}">{{ entry.name }}</a></h2><p class="audit-sku">SKU {{ entry.sku }}</p>
+      {% if entry.changes %}<div class="audit-diff"><div class="audit-diff-head"><span>{{ _("Поле") }}</span><span>{{ _("До изменения") }}</span><span>{{ _("После изменения") }}</span></div>
+      {% for change in entry.changes %}<div class="audit-diff-row"><strong>{{ _(change.field) }}</strong><del>{{ _(change.before) }}</del><ins>{{ _(change.after) }}</ins></div>{% endfor %}</div>
+      {% else %}<p class="audit-service-note">{{ _("Обновлены служебные данные. Исходная запись сохранена в журнале.") }}</p>{% endif %}
+    </article>
+  {% else %}<div class="audit-empty"><h2>{{ _("Изменения не найдены") }}</h2><p>{{ _("Измените фильтры или вернитесь после работы с товарами.") }}</p></div>{% endfor %}
+  </div>
+  <nav class="audit-pagination" aria-label="{{ _('Страницы журнала') }}">{% if previous_url %}<a href="{{ previous_url }}">{{ _("Назад") }}</a>{% endif %}<span>{{ _("Страница") }} {{ page }}</span>{% if next_url %}<a href="{{ next_url }}">{{ _("Далее") }}</a>{% endif %}</nav>
 </section>
 {% endblock %}
