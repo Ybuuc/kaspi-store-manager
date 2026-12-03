@@ -8,7 +8,7 @@ from unittest.mock import patch, Mock
 import requests
 from app import create_app
 from kaspibot.models import db, KaspiSyncRun, KaspiAutoSyncState, SellerCatalogImport, SyncSchedule
-from kaspibot.services.automatic_sync import tick, start, status
+from kaspibot.services.automatic_sync import tick, start, status, stop
 from kaspibot.services.catalog_download import download_xml
 from kaspibot.services.seller_sync import utcnow
 
@@ -132,8 +132,8 @@ class AutomaticSyncTests(unittest.TestCase):
             handle = start(self.app)
             self.assertTrue(happened.wait(timeout=2))
             self.assertIs(handle, start(self.app))
-            handle['stop'].set()
-            handle['thread'].join(timeout=2)
+            stop(self.app)
+            self.assertFalse(handle['photo_thread'].is_alive())
             self.assertFalse(handle['thread'].is_alive())
             self.assertEqual(work.call_count, 1)
 

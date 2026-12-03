@@ -36,6 +36,7 @@ def create_app(test_config=None):
         app.config[key] = os.environ.get(key, local.get(key, default))
     app.config['KASPI_HISTORY_DAYS'] = int(os.environ.get('KASPI_HISTORY_DAYS', local.get('KASPI_HISTORY_DAYS', '14')))
     app.config['DEMO_MODE'] = os.environ.get('KSM_DEMO_MODE', local.get('KSM_DEMO_MODE', '0')) == '1'
+    app.config['KASPI_AUTO_PHOTOS'] = os.environ.get('KASPI_AUTO_PHOTOS', local.get('KASPI_AUTO_PHOTOS', '1')) == '1'
     app.config['KASPI_AUTO_SYNC'] = os.environ.get('KASPI_AUTO_SYNC', local.get('KASPI_AUTO_SYNC', '1')) == '1'
     app.config['KASPI_SYNC_INTERVAL_SECONDS'] = int(os.environ.get('KASPI_SYNC_INTERVAL_SECONDS', local.get('KASPI_SYNC_INTERVAL_SECONDS', '300')))
     app.config['KASPI_CATALOG_URL'] = os.environ.get('KASPI_CATALOG_URL', local.get('KASPI_CATALOG_URL', ''))

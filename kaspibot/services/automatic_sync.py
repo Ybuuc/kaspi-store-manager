@@ -170,6 +170,9 @@ def stop(app,timeout=200):
         return
     handle['stop'].set()
     handle['thread'].join(timeout=6)
+    photo_task=handle.get('photo_thread')
+    if photo_task:
+        photo_task.join(timeout=25)
     task=app.extensions.get('kaspi_xml_task')
     if task:
         task.join(timeout=timeout)
@@ -205,6 +208,8 @@ def start(app):
         handle=dict(stop=event,thread=thread)
         app.extensions['kaspi_auto_sync']=handle
         thread.start()
+        from kaspibot.services.photo_sync import start as start_photos
+        handle['photo_thread']=start_photos(app,event)
         atexit.register(stop,app)
         return handle
 
@@ -258,4 +263,7 @@ def status():
     result['orders_status']=api['state']
     result['orders_message']=api['message']
     result['interval_seconds']=schedule.interval('xml')
+    from kaspibot.services.photo_sync import public_status
+    result['photos']=public_status()
+    result['photos']['enabled']=current_app.config.get('KASPI_AUTO_PHOTOS',True) and current_app.config['KASPI_AUTO_SYNC']
     return result

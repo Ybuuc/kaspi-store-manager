@@ -113,7 +113,7 @@ def apply_observation(job_id, item):
             product.kaspi_product_id = item['kaspi_id']
             product.kaspi_url = item['url']
 
-            if item.get('image_url'):
+            if item.get('image_url') and not product.image_url:
                 product.image_url = item['image_url']
 
             # Цена обновляется только при подтверждении своего продавца.

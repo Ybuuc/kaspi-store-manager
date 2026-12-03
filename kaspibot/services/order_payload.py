@@ -167,7 +167,7 @@ def resolve_product(line):
             product.kaspi_product_id=code
     if line.get('category') and not product.category_name:
         product.category_name=line['category']
-    if sku and product.sku == sku:
+    if sku and product.sku == sku and not product.image_url:
         raw = line.get('raw_json') or {}
         for key in ('merchant_product', 'master_product'):
             photo = observed_photo((raw.get(key) or {}).get('attributes') or {})
