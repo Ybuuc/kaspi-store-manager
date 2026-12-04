@@ -555,8 +555,11 @@ def init_management(app):
             check_csrf()
             try:
                 stock_qty = stock_value(request.form.get("stock_qty", ""))
-                db().execute("UPDATE products SET stock_qty = ? WHERE id = ?", (stock_qty, product_id))
+                old_source = db().execute("SELECT inventory_source FROM products WHERE id=?", (product_id,)).fetchone()[0]
+                db().execute("UPDATE products SET stock_qty = ?, inventory_source = 'manual' WHERE id = ?", (stock_qty, product_id))
                 audit(product_id, "stock_qty", str(product["stock_qty"]), str(stock_qty))
+                if old_source != 'manual':
+                    audit(product_id, "inventory_source", old_source, 'manual')
                 db().commit()
                 return redirect(url_for("management.product_detail", product_id=product_id))
             except ValueError as exc:

@@ -2,7 +2,7 @@
 import json
 from decimal import Decimal, InvalidOperation
 
-ACTION_LABELS = {'image_url': 'Изменение фото', 'create': 'Создание товара', 'edit': 'Изменение карточки', 'update': 'Обновление товара',
+ACTION_LABELS = {'assistant_action': 'Действие помощника', 'low_stock_threshold': 'Порог остатка', 'inventory_source': 'Подтверждение остатка', 'image_url': 'Изменение фото', 'create': 'Создание товара', 'edit': 'Изменение карточки', 'update': 'Обновление товара',
                  'price': 'Изменение цены', 'stock_qty': 'Изменение остатка', 'threshold': 'Порог остатка',
                  'archive': 'Архивирование', 'restore': 'Восстановление', 'stock': 'Изменение остатка',
                  'name': 'Изменение названия', 'sku': 'Изменение SKU', 'purchase_price': 'Изменение закупочной цены'}

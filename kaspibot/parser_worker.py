@@ -51,7 +51,7 @@ def run(job_id):
         except Exception as exc:
             db.session.rollback()
             job = db.session.get(ParserJob, job_id)
-            job.status = 'failed'
+            job.status = 'partial' if job.processed else 'failed'
 
             if isinstance(exc, (TimeoutError, asyncio.TimeoutError)):
                 job.message = (
@@ -59,7 +59,8 @@ def run(job_id):
                     'Собранные результаты сохранены.'
                 )
             else:
-                job.message = f'{type(exc).__name__}: {exc}'
+                from kaspibot.services.price_check import PriceSourceError
+                job.message = str(exc) if isinstance(exc, PriceSourceError) else 'Проверка прервана. Сохранённые результаты доступны.'
 
         finally:
             job.active_slot = None

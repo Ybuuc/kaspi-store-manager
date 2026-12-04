@@ -744,3 +744,27 @@ class SyncSchedule(db.Model):
     lease_until = db.Column(db.DateTime)
     heartbeat_at = db.Column(db.DateTime)
     run_id = db.Column(db.Integer)
+
+
+
+class AssistantDraft(db.Model):
+    __tablename__ = 'assistant_action_drafts'
+    id = db.Column(db.String(64), primary_key=True)
+    owner_id = db.Column(db.Integer, nullable=False, index=True)
+    kind = db.Column(db.String(20), nullable=False)
+    state = db.Column(db.String(20), nullable=False, default='pending')
+    payload_json = db.Column(db.Text, nullable=False)
+    baseline_json = db.Column(db.Text, nullable=False)
+    result_json = db.Column(db.Text)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    expires_at = db.Column(db.DateTime, nullable=False)
+
+
+
+class AssistantActionEvent(db.Model):
+    __tablename__ = 'assistant_action_events'
+    id = db.Column(db.Integer, primary_key=True)
+    draft_id = db.Column(db.String(64), db.ForeignKey('assistant_action_drafts.id'), nullable=False, index=True)
+    actor_id = db.Column(db.Integer, nullable=False)
+    event = db.Column(db.String(20), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)

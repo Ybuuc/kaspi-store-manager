@@ -1,3 +1,5 @@
+> [Проверка публичных цен](docs/price-parser.md) · [Действия помощника и подтверждение](docs/assistant-actions.md).
+
 > Повторный запуск с существующей базой и сессией Kaspi: [порядок запуска](docs/start-existing-installation.md).
 
 > Автообновление при запуске и каждые 5 минут: [automatic-sync.md](docs/automatic-sync.md).

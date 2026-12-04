@@ -24,6 +24,7 @@ from kaspibot.services.excel_import import read_alias_counts_from_excel, file_ha
 # --- AI Chatbot (Gemini) ---
 from kaspibot.services.parser_routes import parser_bp
 from kaspibot.services.parser_integration import latest_observations
+from kaspibot.services.assistant_actions import register as register_assistant_actions
 
 bp = Blueprint('kaspibot', __name__, template_folder='templates')
 bp.register_blueprint(parser_bp)
@@ -2599,7 +2600,7 @@ def api_onway():
 def chat_page():
     from kaspibot.services.management_assistant import provider_status
     from kaspibot.i18n import translate as t
-    prompts = [t('Что проверить в магазине сегодня?'), t('Покажи товары без фото'),
+    prompts = [t('Подготовь закупку'), t('Загрузи недостающие фото'), t('Что проверить в магазине сегодня?'), t('Покажи товары без фото'),
                t('Почему XML не обновляется?'), t('Как оценить прибыль магазина?')]
     return render_template('kaspibot/chat.html', provider=provider_status(), prompts=prompts)
 
@@ -2624,6 +2625,13 @@ def api_chat():
         if not isinstance(item, dict) or item.get('role') not in ('user', 'assistant') or not isinstance(item.get('text'), str):
             return jsonify(error=t('Некорректная история диалога.')), 400
     history = [dict(role=i['role'], text=i['text'][:1500], mode=i.get('mode') if i.get('mode') == 'ai_gemini' else None) for i in history[-8:]]
+    from kaspibot.services.assistant_actions import handle_message, ActionError
+    try:
+        proposed = handle_message(message)
+        if proposed:
+            return jsonify(proposed)
+    except ActionError as exc:
+        return jsonify(error=t(str(exc))), exc.status
     if any(term in message.casefold() for term in ('как изменить', 'где найти', 'как загрузить', 'қалай')):
         reference = local_reference(message)
         if reference:
@@ -2643,3 +2651,6 @@ def product_photo(product_id, filename):
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['Cache-Control'] = 'private, max-age=3600'
     return response
+
+
+register_assistant_actions(bp)

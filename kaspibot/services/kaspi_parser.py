@@ -118,6 +118,13 @@ def product_url(href, city=''):
 
 
 async def collect(config, on_product, on_progress):
+    if "targets" in config:
+        from kaspibot.services.price_check import collect_targets
+        return await collect_targets(config, on_product, on_progress)
+    return await collect_storefront(config, on_product, on_progress)
+
+
+async def collect_storefront(config, on_product, on_progress):
     # Импорт при запуске: веб-интерфейс доступен и без Chromium.
     from playwright.async_api import async_playwright
 
@@ -478,6 +485,7 @@ def calculate_new_price(
     allow_increase: bool,
     fixed_price: bool,
     our_seller: str = 'PrimeVibe',
+    our_merchant_id: str = '',
 ):
     if our_price is None:
         return {
@@ -509,8 +517,9 @@ def calculate_new_price(
         seller
         for seller in competitors
         if (
-            seller['seller_name'].strip().lower()
-            != our_seller.strip().lower()
+            (seller.get('merchant_id') != our_merchant_id)
+            if our_merchant_id else
+            (seller['seller_name'].strip().lower() != our_seller.strip().lower())
         )
     ]
 
