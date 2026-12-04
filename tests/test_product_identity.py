@@ -109,3 +109,17 @@ class ProductIdentityTests(unittest.TestCase):
                 self.assertEqual(fetch.call_count, 1)
                 self.assertEqual(load_state()['next_attempt'], deadline)
             shared.close.assert_not_called()
+
+    def test_proof_only_verifies_existing_photo_without_rewriting_legacy_id(self):
+        from kaspibot.services.price_targets import catalog_targets
+        with self.app.app_context():
+            p = db.session.get(Product, self.ids['LEGACY'])
+            p.kaspi_product_id = '9999'
+            p.image_url = 'https://resources.cdn-kaspi.kz/shop/medias/existing.jpg'
+            db.session.commit()
+            with patch('kaspibot.services.product_identity.resource', side_effect=self.responses()):
+                self.assertEqual(confirm_hint('LEGACY', '1004', proof_only=True), 'confirmed')
+            self.assertEqual(p.kaspi_product_id, '9999')
+            self.assertEqual(p.image_url, 'https://resources.cdn-kaspi.kz/shop/medias/existing.jpg')
+            targets, _ = catalog_targets('fixture')
+            self.assertEqual(next(x['kaspi_id'] for x in targets if x['sku']=='LEGACY'), '1004')

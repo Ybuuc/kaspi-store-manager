@@ -16,6 +16,7 @@ from flask import (
     url_for,
 )
 from sqlalchemy.exc import IntegrityError
+from kaspibot.i18n import translate as t
 
 from kaspibot.models import db, ParserJob, ParserObservation
 from kaspibot.services.kaspi_parser import validate_settings
@@ -49,6 +50,7 @@ def page():
         seller='PrimeVibe',
         city='',
         max_pages=10,
+        max_products=100,
         headless=True,
         settings=json.loads(
             (root / 'parser/product_settings.json').read_text(
@@ -71,6 +73,8 @@ def page():
             return 'Форма устарела. Обновите страницу.', 400
 
         try:
+            from kaspibot.services.price_check import check_pause
+            check_pause()
             merchant = request.form.get(
                 'merchant_id', ''
             ).strip()
@@ -83,6 +87,7 @@ def page():
                 'city', ''
             ).strip()
 
+            product_limit = int(request.form.get('max_products', '100'))
             pages = int(
                 request.form.get('max_pages', '10')
             )
@@ -96,7 +101,7 @@ def page():
                     'Введите числовой ID магазина Kaspi.'
                 )
 
-            if not seller or len(seller) > 200:
+            if len(seller) > 200:
                 raise ValueError(
                     'Введите точное имя вашего продавца.'
                 )
@@ -124,7 +129,18 @@ def page():
                     'Слишком большой JSON настроек.'
                 )
 
+            if not city:
+                raise ValueError('Для проверки цен укажите код города Kaspi.')
+            if not 1 <= product_limit <= 500:
+                raise ValueError('Лимит товаров: от 1 до 500.')
+            from kaspibot.services.price_targets import catalog_targets
+            targets, skipped = catalog_targets(merchant)
+            if not targets:
+                raise ValueError('Нет товаров с подтверждёнными SKU и Kaspi ID.')
             config = dict(
+                source='catalog', record_only=True, targets=targets[:product_limit],
+                available_total=len(targets), skipped_unverified=skipped,
+                max_products=product_limit, channel=current_app.config['KASPI_CATALOG_BROWSER_CHANNEL'],
                 merchant_id=merchant,
                 seller=seller,
                 city=city,
@@ -139,7 +155,7 @@ def page():
 
         except (ValueError, TypeError) as exc:
             flash(
-                f'Ошибка настроек: {exc}',
+                t('Ошибка настроек: %(error)s', error=t('Проверьте JSON настроек.') if isinstance(exc, json.JSONDecodeError) else t(str(exc))),
                 'error',
             )
 
@@ -275,8 +291,9 @@ def page():
         else []
     )
 
-    return render_template('kaspibot/parser.html',
-        config=defaults,
+    from kaspibot.services.price_check import message as parser_message, pause_state
+    return render_template('kaspibot/parser.html', parser_message=parser_message,
+        parser_paused=pause_state()['active'], config=defaults, job_scope=json.loads(job.config_json) if job else {},
         settings_text=json.dumps(
             defaults['settings'],
             ensure_ascii=False,

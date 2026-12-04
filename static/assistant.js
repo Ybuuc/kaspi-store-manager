@@ -32,6 +32,7 @@
       if(response.redirected)throw new Error(t('Войдите в приложение заново.'));
       const data=await response.json();if(!response.ok)throw new Error(data.error||t('Не удалось получить ответ.'));
       add('assistant',data.reply);history.push({role:'assistant',text:data.reply,mode:data.mode});history=history.slice(-12);store();input.value='';
+      if(data.tool_draft)root.dispatchEvent(new CustomEvent('assistant-draft',{detail:data.tool_draft}));
       renderContext(data);if(data.notice){notice.textContent=data.notice;notice.hidden=false;}
     }catch(error){notice.textContent=error.name==='AbortError'?t('Ответ задерживается. Вопрос сохранён — попробуйте ещё раз.'):error.message;notice.hidden=false;input.value=text;}
     finally{clearTimeout(timer);waiting.remove();busy=false;send.disabled=false;input.disabled=false;input.focus({preventScroll:true});}
