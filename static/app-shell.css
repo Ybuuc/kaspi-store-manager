@@ -303,3 +303,5 @@ body {font-size:14px;line-height:1.55;}
 .assistant-tool-form label{display:grid;gap:5px;max-width:220px}.assistant-draft{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px}
 .assistant-draft h3{font-size:1.1rem}.assistant-draft button,.assistant-draft a{margin:6px 8px 0 0}.assistant-toolbox input{max-width:100%;box-sizing:border-box}
 @media(max-width:600px){.assistant-tool-form label{max-width:none;width:100%}.assistant-tool-form button{width:100%}.assistant-toolbox{padding:12px}.assistant-tool-buttons>*{white-space:normal}}
+
+.assistant-draft>summary{font-size:1.05rem;font-weight:700;cursor:pointer}.assistant-draft p{overflow-wrap:anywhere}

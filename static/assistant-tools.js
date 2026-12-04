@@ -16,10 +16,12 @@
   }
   function table(headers,rows){const wrap=elem('div'),table=elem('table');wrap.className='assistant-table-wrap';table.className='table';const head=elem('tr');headers.forEach(h=>head.append(elem('th',t(h))));table.append(head);rows.forEach(values=>{const tr=elem('tr');values.forEach(v=>tr.append(elem('td',v??'—')));table.append(tr);});wrap.append(table);return wrap;}
   async function history(){try{const data=await api('/api/assistant/history');const area=document.getElementById('assistantToolHistory');area.replaceChildren(table(['Действие','Статус','Дата'],data.events.map(x=>[x.kind,x.event,new Intl.DateTimeFormat(window.KSMi18n.locale,{dateStyle:'short',timeStyle:'short'}).format(new Date(x.at))])));}catch(error){notice.textContent=error.message;}}
-  function render(draft){
+  function render(draft,fresh=true){
     document.getElementById('assistant-draft-'+draft.id)?.remove();
-    const card=elem('section');card.className='assistant-draft';card.id='assistant-draft-'+draft.id;
-    card.append(elem('h3',t(kinds[draft.kind]||'Действие помощника')+' · '+draft.status_label));
+    for(const old of box.querySelectorAll('.assistant-draft[data-status="done"]'))old.open=false;
+    const card=elem('details');card.className='assistant-draft';card.id='assistant-draft-'+draft.id;card.dataset.status=draft.status;card.open=fresh||draft.status==='pending';
+    if(fresh||draft.status==='pending')root.querySelector('.assistant-toolbox').open=true;
+    card.append(elem('summary',t(kinds[draft.kind]||'Действие помощника')+' · '+draft.status_label));
     const p=draft.payload;
     if(draft.kind==='purchase'){
       card.append(table(['SKU','Товар','Доступно','Ожидается','Порог остатка','Количество'],p.items.map(x=>[x.sku,x.name,x.available,x.incoming,x.threshold,x.qty])));
@@ -64,5 +66,5 @@
   });
   root.addEventListener('assistant-draft',event=>render(event.detail));
   history();
-  api('/api/assistant/drafts').then(data=>data.drafts.slice().reverse().forEach(render)).catch(error=>{notice.textContent=error.message;});
+  api('/api/assistant/drafts').then(data=>data.drafts.slice().reverse().forEach(draft=>render(draft,false))).catch(error=>{notice.textContent=error.message;});
 })();
