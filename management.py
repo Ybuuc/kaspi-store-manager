@@ -184,7 +184,7 @@ def init_management(app):
             db().execute("INSERT OR IGNORE INTO users (username, password_hash, role) VALUES (?, ?, ?)",
                          ("system", hash_password(secrets.token_urlsafe(32)), "employee"))
             system_id = db().execute("SELECT id FROM users WHERE username = 'system'").fetchone()[0]
-            cursor = db().execute("INSERT INTO products (name, sku, price_cents, stock_qty) VALUES (?, ?, ?, ?)",
+            cursor = db().execute("INSERT INTO products (name, sku, price_cents, stock_qty, inventory_source) VALUES (?, ?, ?, ?, 'manual')",
                                   (name.strip(), sku.strip(), cents, stock_qty))
             db().execute(
                 "INSERT INTO audit_log (product_id, actor_id, action, old_value, new_value) VALUES (?, ?, ?, ?, ?)",
@@ -455,7 +455,7 @@ def init_management(app):
                 name, sku, category_name, cents = product_fields(request.form)
                 stock_qty = stock_value(request.form.get("stock_qty", ""))
                 cursor = db().execute(
-                    "INSERT INTO products (name, sku, category_name, price_cents, stock_qty) VALUES (?, ?, ?, ?, ?)",
+                    "INSERT INTO products (name, sku, category_name, price_cents, stock_qty, inventory_source) VALUES (?, ?, ?, ?, ?, 'manual')",
                     (name, sku, category_name, cents, stock_qty),
                 )
                 audit(cursor.lastrowid, "create", None, f"{name}|{sku}|{category_name}|{cents}|{stock_qty}")

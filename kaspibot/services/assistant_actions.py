@@ -16,7 +16,7 @@ from sqlalchemy import inspect
 from kaspibot.models import db, Product, IncomingItem, StockMovement, SellerCatalogImport, SellerCatalogOffer, AssistantDraft, AssistantActionEvent
 from kaspibot.i18n import translate as t
 
-KINDS = {'purchase', 'threshold', 'receipt', 'photos', 'sync'}
+KINDS = {'purchase', 'threshold', 'receipt', 'expense', 'photos', 'sync'}
 
 
 class ActionError(ValueError):
@@ -96,16 +96,24 @@ def prepare(kind, params):
     admin()
     if not isinstance(kind, str) or kind not in KINDS or not isinstance(params, dict):
         raise ActionError('Неизвестное действие помощника.')
-    allowed = {'purchase':set(), 'photos':set(), 'sync':set(), 'threshold':{'sku','value'}, 'receipt':{'sku','qty'}}[kind]
+    allowed = {'purchase':set(), 'photos':set(), 'sync':set(), 'threshold':{'sku','value'}, 'receipt':{'sku','qty'}, 'expense':{'sku','qty','reason'}}[kind]
     if set(params) != allowed:
         raise ActionError('Параметры действия не соответствуют выбранному инструменту.')
     payload, baseline = {}, {}
-    if kind in ('threshold', 'receipt'):
+    if kind in ('threshold', 'receipt', 'expense'):
         product = product_for(params['sku'])
         baseline = snapshot(product, kind)
         payload = dict(product_id=product.id, sku=product.sku, name=product.name)
         if kind == 'threshold':
             payload.update(before=product.low_stock_threshold, after=integer(params['value']))
+        elif kind == 'expense':
+            qty = integer(params['qty'], 1)
+            reason = params['reason']
+            if not isinstance(reason, str) or not 1 <= len(reason.strip()) <= 160:
+                raise ActionError('Укажите причину расхода до 160 символов.')
+            if product.inventory_source != 'manual' or qty > product.available_qty:
+                raise ActionError('Расход допустим только в пределах подтверждённого доступного остатка.', 409)
+            payload.update(qty=qty, before=product.stock_qty, after=product.stock_qty-qty, reason=reason.strip())
         else:
             qty = integer(params['qty'], 1)
             remaining, lines = qty, []
@@ -181,7 +189,7 @@ def execute(token):
             raise ActionError('Черновик отменён или устарел. Подготовьте новый.', 409)
         payload = json.loads(row.payload_json)
         product = None
-        if row.kind in ('threshold', 'receipt'):
+        if row.kind in ('threshold', 'receipt', 'expense'):
             product = product_for(payload['sku'])
             if snapshot(product, row.kind) != json.loads(row.baseline_json):
                 raise ActionError('Данные изменились после предпросмотра. Подготовьте новый черновик.', 409)
@@ -200,6 +208,13 @@ def execute(token):
             db.session.add(StockMovement(product_id=product.id, kind='IN_RECEIVE', qty_change=payload['qty'],
                 sale_sum=0, delivery_cost=0, commission_pct=0, note='Assistant receipt '+row.id))
             result = dict(message='Приход проведён по ожидаемой поставке.', url='/products/'+str(product.id))
+        elif row.kind == 'expense':
+            if product.inventory_source != 'manual' or payload['qty'] > product.available_qty:
+                raise ActionError('Доступный остаток изменился. Подготовьте новый черновик.', 409)
+            product.stock_qty -= payload['qty']
+            db.session.add(StockMovement(product_id=product.id, kind='WRITE_OFF', qty_change=-payload['qty'],
+                sale_sum=0, delivery_cost=0, commission_pct=0, note='Assistant expense '+row.id+': '+payload['reason']))
+            result = dict(message='Расход проведён в локальном учёте.', url='/products/'+str(product.id))
         elif row.kind == 'purchase':
             result = dict(message='Черновик закупки сохранён. Заказ поставщику не отправлялся.',
                           download_url='/api/assistant/drafts/'+row.id+'/export.csv')
@@ -288,6 +303,12 @@ def handle_message(text):
     simple = {'подготовь закупку':'purchase', 'составь список закупки':'purchase', 'сатып алу тізімін дайында':'purchase',
               'загрузи недостающие фото':'photos', 'жетіспейтін фотоларды жүкте':'photos',
               'обнови заказы':'sync', 'тапсырыстарды жаңарт':'sync'}
+    if lowered in ('ежедневная сводка', 'сводка за сегодня', 'күнделікті қорытынды'):
+        from kaspibot.services.business_insights import daily_summary
+        data = daily_summary()
+        return dict(reply=t('Ежедневная сводка')+' · '+data['day']+' · '+data['timezone']+'\n'+
+            t('Заказы созданы')+': '+str(data['orders_created']['count'])+'\n'+
+            t('Подтверждённый склад')+': '+str(data['confirmed_local_products'])+'\n'+data['notice'], mode='local_management')
     kind, params = simple.get(lowered), {}
     match = re.fullmatch(r'(порог|шек|приход|кіріс)\s+(\S{1,120})\s+([0-9]{1,8})', text.strip(), re.I)
     if match:
@@ -310,6 +331,36 @@ def register(bp):
                 return jsonify(error=t(str(e))), e.status
         wrapped.__name__ = fn.__name__
         return wrapped
+
+    @bp.get('/api/assistant/daily', endpoint='assistant_daily')
+    @protected
+    def daily_api():
+        from kaspibot.services.business_insights import daily_summary
+        try:
+            return jsonify(summary=daily_summary(request.args.get('day')))
+        except ValueError:
+            raise ActionError('Укажите дату YYYY-MM-DD.') from None
+
+    @bp.post('/api/assistant/price-quote', endpoint='assistant_price_quote')
+    @protected
+    def price_api():
+        if request.content_length and request.content_length > 8192:
+            abort(413)
+        from kaspibot.services.business_insights import price_quote
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            raise ActionError('Укажите SKU и подтверждённые затраты.')
+        product = product_for(body.get('sku'))
+        try:
+            return jsonify(quote=price_quote(product, body))
+        except ValueError as error:
+            raise ActionError(str(error)) from None
+
+    @bp.get('/api/assistant/catalog-audit', endpoint='assistant_catalog_audit')
+    @protected
+    def catalog_audit_api():
+        from kaspibot.services.catalog_audit import summary
+        return jsonify(audit=summary())
 
     @bp.post('/api/assistant/prepare', endpoint='assistant_prepare')
     @protected
@@ -355,7 +406,7 @@ def register(bp):
     def history_api():
         if not inspect(db.engine).has_table(AssistantActionEvent.__tablename__):
             return jsonify(events=[])
-        titles = {'purchase':'Черновик закупки', 'threshold':'Изменение порога', 'receipt':'Приход товара',
+        titles = {'purchase':'Черновик закупки', 'threshold':'Изменение порога', 'receipt':'Приход товара', 'expense':'Расход товара',
                   'photos':'Проверка недостающих фото', 'sync':'Обновление заказов'}
         rows = (db.session.query(AssistantActionEvent, AssistantDraft.kind)
                 .join(AssistantDraft, AssistantDraft.id==AssistantActionEvent.draft_id)

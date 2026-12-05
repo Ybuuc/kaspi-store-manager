@@ -305,3 +305,10 @@ body {font-size:14px;line-height:1.55;}
 @media(max-width:600px){.assistant-tool-form label{max-width:none;width:100%}.assistant-tool-form button{width:100%}.assistant-toolbox{padding:12px}.assistant-tool-buttons>*{white-space:normal}}
 
 .assistant-draft>summary{font-size:1.05rem;font-weight:700;cursor:pointer}.assistant-draft p{overflow-wrap:anywhere}
+
+/* The panel moves upward without reflow; a keyboard/touch control always restores it. */
+.app-header {position:sticky;top:8px;z-index:1040;transition:transform .18s ease;}
+.app-header.header-hidden {transform:translateY(calc(-100% - 28px));pointer-events:none;}
+.header-reveal {position:fixed;top:8px;right:16px;z-index:1041;background:#fff;min-height:44px;}
+.header-reveal[hidden] {display:none;}
+@media(prefers-reduced-motion:reduce){.app-header{transition:none;}}

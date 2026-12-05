@@ -4,4 +4,5 @@ openpyxl==3.1.5
 google-genai>=1.0.0,<2
 requests>=2.32.0,<3
 playwright==1.51.0
+cryptography>=44,<50
 gunicorn>=22.0.0; platform_system != "Windows"

@@ -177,10 +177,11 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.client.post("/management/products/1/stock_qty", data={"stock_qty": "2.5", "csrf_token": token}).status_code, 400)
         with closing(sqlite3.connect(self.database)) as db:
             entries = db.execute("SELECT action, old_value, new_value, actor_id, occurred_at FROM audit_log ORDER BY id").fetchall()
-        self.assertEqual([entry[0] for entry in entries], ["create", "edit", "price", "stock_qty", "inventory_source"])
+        self.assertEqual([entry[0] for entry in entries], ["create", "edit", "price", "stock_qty"])
         self.assertEqual(entries[2][1:4], ("125050", "140000", 1))
-        self.assertEqual((entries[-2][1], entries[-2][2], entries[-2][3]), ("0", "7", 1))
-        self.assertEqual(entries[-1][1:4], (None, "manual", 1))
+        self.assertEqual((entries[-1][1], entries[-1][2], entries[-1][3]), ("0", "7", 1))
+        with closing(sqlite3.connect(self.database)) as db:
+            self.assertEqual(db.execute("SELECT inventory_source FROM products WHERE id=1").fetchone()[0], "manual")
         self.assertTrue(all(entry[4] for entry in entries))
 
     def test_price_change_validation_card_and_audit(self):

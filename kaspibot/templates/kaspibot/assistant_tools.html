@@ -16,6 +16,25 @@
     <button type="button" class="btn btn-outline-primary" data-prepare-tool="receipt">{{ _('Подготовить приход') }}</button>
   </div>
   <p class="muted">{{ _('Приход списывает количество из ожидаемой поставки. Её стоимость будет показана до подтверждения.') }}</p>
+  <div class="assistant-tool-form">
+    <label>{{ _('Количество расхода') }}<input id="assistantExpenseQty" type="number" min="1" max="1000000" class="form-control"></label>
+    <label>{{ _('Причина расхода') }}<input id="assistantExpenseReason" maxlength="160" class="form-control"></label>
+    <button type="button" class="btn btn-outline-primary" data-prepare-tool="expense">{{ _('Подготовить расход') }}</button>
+  </div>
+  <details><summary>{{ _('Расчёт цены с затратами') }}</summary>
+    <p>{{ _('Введите затраты на единицу и ставки явно; ноль допустим только если затраты действительно отсутствуют. Цена магазина не изменяется.') }}</p>
+    <div class="assistant-tool-form" id="assistantCosts">
+    {% for key,label in [('unit_cost','Себестоимость'),('delivery','Доставка'),('packaging','Упаковка'),('other_cost','Прочие затраты'),('commission_pct','Комиссия %'),('tax_pct','Налог %'),('margin_pct','Целевая маржа %')] %}
+      <label>{{ _(label) }}<input data-cost="{{ key }}" type="number" min="0" step="0.01" class="form-control"></label>
+    {% endfor %}
+    <button type="button" class="btn btn-outline-primary" id="assistantPriceQuote">{{ _('Рассчитать предложение цены') }}</button>
+    </div>
+  </details>
+  <div class="assistant-tool-buttons">
+    <button type="button" class="btn btn-outline-primary" id="assistantDaily">{{ _('Ежедневная сводка') }}</button>
+    <button type="button" class="btn btn-outline-primary" id="assistantCatalogAudit">{{ _('Сверка источников') }}</button>
+  </div>
+  <div id="assistantInsights" aria-live="polite"></div>
   <div id="assistantToolNotice" role="status" aria-live="polite"></div>
   <div id="assistantDrafts" aria-live="polite"></div>
   <details><summary>{{ _('Журнал действий помощника') }}</summary><div id="assistantToolHistory"></div></details>

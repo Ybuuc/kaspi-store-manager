@@ -867,7 +867,7 @@ def products():
             name=name,
             sku=sku, category_name=category_name,
             purchase_price=purchase_price,
-            stock_qty=stock_qty,
+            stock_qty=stock_qty, inventory_source="manual",
             onway_qty=0,
         )
 
@@ -1424,7 +1424,7 @@ def onway_product_detail(product_id: int):
         "current_price": p.current_price,
         "price_cents": p.price_cents,
         "low_stock_threshold": p.low_stock_threshold,
-        "purchase_price": int(p.purchase_price or 0),
+        "purchase_price": int(p.purchase_price) if p.purchase_price else None,
             "profit": profit
         })
 
@@ -1826,13 +1826,13 @@ def _product_to_dict(p: Product) -> dict:
     return {
         "id": p.id,
         "name": p.name,
-        "purchase_price": int(p.purchase_price or 0),
+        "purchase_price": int(p.purchase_price) if p.purchase_price else None,
         "inventory_source": p.inventory_source or "archive",
-        "stock_qty": None if p.inventory_source == "unknown" else stock_qty,
+        "stock_qty": None if p.inventory_source != "manual" else stock_qty,
         "onway_qty": onway_qty,
         "incoming_qty": incoming_qty,
-        "available_qty": None if p.inventory_source == "unknown" or p.available_qty < 0 else available_qty,
-        "reconciliation_required": p.available_qty < 0 or p.inventory_source == "unknown",
+        "available_qty": None if p.inventory_source != "manual" or p.available_qty < 0 else available_qty,
+        "reconciliation_required": p.available_qty < 0 or p.inventory_source != "manual",
     }
 
 
@@ -2203,7 +2203,7 @@ def api_in_items():
             "product_name": p.name,
             "incoming_qty": incoming_qty,
             "stock_qty": stock_qty,
-            "purchase_price": int(p.purchase_price or 0),
+            "purchase_price": int(p.purchase_price) if p.purchase_price else None,
             "onway_qty": onway_qty,
             "available_qty": available_qty
         })
@@ -2430,7 +2430,7 @@ def api_products_create():
     p = Product(
         name=name, sku=sku, category_name=category_name,
         purchase_price=purchase_price,
-        stock_qty=stock_qty,
+        stock_qty=stock_qty, inventory_source="manual" if "stock_qty" in data else "unknown",
         onway_qty=0,
     )
     # егер модельде onway_qty бар болса, үстінде anyway 0 береміз:
@@ -2472,6 +2472,8 @@ def api_products_update(product_id: int):
     p.name = name
     p.purchase_price = purchase_price
     p.stock_qty = stock_qty
+    if "stock_qty" in data:
+        p.inventory_source = "manual"
     db.session.commit()
 
     return jsonify({"ok": True, "product": _product_to_dict(p)})
