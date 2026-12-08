@@ -7,7 +7,7 @@ import time
 def dependency(request):
     url=urlsplit(request.url)
     host=url.hostname or ''
-    if host in ('idmc.kaspi.kz','id.kaspi.kz'):
+    if host in ('idmc.kaspi.kz','id.kaspi.kz','idmc.shop.kaspi.kz'):
         return 'authentication'
     if host!='mc.shop.kaspi.kz':
         return 'other'

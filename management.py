@@ -250,7 +250,8 @@ def init_management(app):
                     error = "Кіру уақытша бұғатталған. 15 минуттан кейін қайталап көріңіз."
                 elif user is None or not verify_password(password, user["password_hash"]):
                     if user is not None:
-                        failures = user["failed_attempts"] + 1
+                        # An expired lock starts a fresh series of attempts.
+                        failures = 1 if user["locked_until"] else user["failed_attempts"] + 1
                         locked_until = int(time.time()) + 900 if failures >= 5 else 0
                         db().execute("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?",
                                      (failures, locked_until, user["id"]))

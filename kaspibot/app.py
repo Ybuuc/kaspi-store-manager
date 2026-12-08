@@ -1060,6 +1060,10 @@ def incoming():
 
         p = Product.query.get_or_404(product_id)
 
+        if p.archived_at:
+            flash("Тауар архивте. Алдымен қалпына келтіріңіз", "error")
+            return redirect(url_for("kaspibot.incoming"))
+
         db.session.add(IncomingItem(
             product_id=p.id,
             qty=qty,
@@ -1324,6 +1328,10 @@ def onway_add():
         pa = ProductAlias.query.get_or_404(alias_id)
         p = Product.query.get_or_404(pa.product_id)
 
+        if p.archived_at or p.available_qty <= 0:
+            flash("Қолжетімді қалдық жоқ немесе тауар архивте", "error")
+            return redirect(url_for("kaspibot.onway_add"))
+
         p.onway_qty = int(p.onway_qty or 0) + 1
 
         db.session.add(OnwayItem(
@@ -1574,7 +1582,13 @@ def import_page():
             flash("Бұл файл бұрын жүктелген", "error")
             return redirect(url_for("kaspibot.import_page"))
 
-        kaspi_map = parse_kaspi_archive_orders(file_bytes)
+        try:
+            kaspi_map = parse_kaspi_archive_orders(file_bytes)
+            counts = read_alias_counts_from_excel(file_bytes) if kaspi_map is None else {}
+        except Exception:
+            current_app.logger.warning('excel_import_unreadable', exc_info=True)
+            flash("Файлды оқу мүмкін болмады. .xlsx файлын таңдаңыз", "error")
+            return redirect(url_for("kaspibot.import_page"))
 
         updates = {}
         unknown = []
@@ -1591,7 +1605,6 @@ def import_page():
                 updates[pa.product_id]["sum"] += agg["sum"]
                 updates[pa.product_id]["delivery"] += agg["delivery"]
         else:
-            counts = read_alias_counts_from_excel(file_bytes)
             for alias, qty in counts.items():
                 pa = ProductAlias.query.filter_by(alias=alias).first()
                 if not pa:
@@ -1604,13 +1617,12 @@ def import_page():
         if unknown:
             return render_template("kaspibot/import_result.html", unknown=unknown, applied=[], blocked=True)
 
-        # Қорғаныс: (склад + жолда) жетуі керек
+        # stock_qty already includes the units that are on the way
         shortage = []
         for pid, agg in updates.items():
             p = Product.query.get(pid)
             qty = int(agg["qty"])
-            can_supply = int(p.stock_qty or 0) + int(p.onway_qty or 0)
-            if can_supply < qty:
+            if int(p.stock_qty or 0) < qty:
                 shortage.append((p.name, int(p.stock_qty or 0), int(p.onway_qty or 0), qty))
 
         if shortage:
@@ -1633,8 +1645,7 @@ def import_page():
                 p.onway_qty = int(p.onway_qty or 0) - take_from_onway
 
             remaining = qty - take_from_onway
-            if remaining > 0:
-                p.stock_qty = int(p.stock_qty or 0) - remaining
+            p.stock_qty = int(p.stock_qty or 0) - qty
 
             db.session.add(StockMovement(
                 product_id=p.id,
@@ -1943,6 +1954,9 @@ def api_onway_add():
     if not p:
         return jsonify({"ok": False, "error": "Тауар табылмады"}), 404
 
+    if p.archived_at or p.available_qty <= 0:
+        return jsonify({"ok": False, "error": "Қолжетімді қалдық жоқ немесе тауар архивте"}), 409
+
     p.onway_qty = int(p.onway_qty or 0) + 1
 
     db.session.add(OnwayItem(
@@ -2084,6 +2098,9 @@ def api_incoming_add():
     p = Product.query.get(product_id)
     if not p:
         return jsonify({"ok": False, "error": "Тауар табылмады"}), 404
+
+    if p.archived_at:
+        return jsonify({"ok": False, "error": "Тауар архивте. Алдымен қалпына келтіріңіз"}), 409
 
     item = IncomingItem(
         product_id=p.id,

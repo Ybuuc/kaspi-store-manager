@@ -23,3 +23,9 @@ data
 *.p12
 /catalog.xml
 /ACTIVE*.xml
+
+# Course materials are not needed at runtime
+docs
+lz13
+lz14
+ThreatDragonModels
