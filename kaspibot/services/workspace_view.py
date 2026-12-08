@@ -45,7 +45,7 @@ def catalogue(products, rows, *, exact_snapshot=False):
             continue
         if selected['preorder'] and (not seller or any((stock['preorder_days'] > 0 for stock in stocks)) != (selected['preorder'] == 'yes')):
             continue
-        known = product.inventory_source != 'unknown'
+        known = product.inventory_source == 'manual'
         if selected['stock'] == 'known' and (not known):
             continue
         if selected['stock'] == 'unknown' and known:
@@ -62,7 +62,7 @@ def catalogue(products, rows, *, exact_snapshot=False):
     view = request.args.get('view', request.cookies.get('ksm_catalog_view', 'cards'))
     if view not in ('cards', 'table'):
         view = 'cards'
-    return dict(products=page, catalog_by_product=displayed, stores=stores, cities=cities, filters=selected, low_count=sum(p.inventory_source!='unknown' and p.available_qty>=0 and p.low_stock_threshold is not None and p.available_qty<p.low_stock_threshold for p in filtered), catalog_view=view, visible_products=len(page), paging=paging, view_url=view_url)
+    return dict(products=page, catalog_by_product=displayed, stores=stores, cities=cities, filters=selected, low_count=sum(p.inventory_source=='manual' and p.available_qty>=0 and p.low_stock_threshold is not None and p.available_qty<p.low_stock_threshold for p in filtered), catalog_view=view, visible_products=len(page), paging=paging, view_url=view_url)
 
 def attention_items(lines, products):
     from kaspibot.services.reconciliation import raw_data
@@ -84,12 +84,12 @@ def attention_items(lines, products):
         issue['lines'] += 1
     issues = list(groups.values())
     counts = {kind: sum((item['kind'] == kind for item in issues)) for kind in ('archive', 'conflicts')}
-    counts['inventory'] = sum((product.inventory_source == 'unknown' for product in products.values()))
+    counts['inventory'] = sum((product.inventory_source != 'manual' for product in products.values()))
     kind = request.args.get('kind', 'all')
     if kind not in ('all', 'archive', 'conflicts', 'inventory'):
         kind = 'all'
     if kind == 'inventory':
-        issues = [dict(kind='inventory', product_id=product.id, title=product.name, sku=product.sku) for product in products.values() if product.inventory_source == 'unknown']
+        issues = [dict(kind='inventory', product_id=product.id, title=product.name, sku=product.sku) for product in products.values() if product.inventory_source != 'manual']
     elif kind != 'all':
         issues = [item for item in issues if item['kind'] == kind]
     page, paging = page_items(issues)

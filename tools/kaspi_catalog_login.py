@@ -158,8 +158,8 @@ def main(login_only=False):
             assets = prepare_login_context(context, diagnostics, private)
             context.set_default_timeout(10000)
             page = context.new_page()
-            page.on('response', diagnostics.response)
-            page.on('requestfailed', diagnostics.request_failed)
+            page.on('response',diagnostics.response)
+            page.on('requestfailed',diagnostics.request_failed)
             progress('waiting_login', 'Войдите в открытом отдельном окне Kaspi. Пароль и SMS вводите только там.')
             page.on('pageerror', diagnostics.script_error)
             page.goto(CABINET, wait_until='commit', timeout=30000)
@@ -250,8 +250,8 @@ def main(login_only=False):
 
 if __name__ == '__main__':
     try:
-        parser = argparse.ArgumentParser(description=__doc__)
-        parser.add_argument("--login-only", action="store_true", help="Save verified login without exporting XML")
+        parser=argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--login-only",action="store_true",help="Validate own merchant and save session without exporting XML")
         main(login_only=parser.parse_args().login_only)
     except ExportError as error:
         progress(error.code, str(error))

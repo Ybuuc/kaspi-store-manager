@@ -184,7 +184,7 @@ def init_management(app):
             db().execute("INSERT OR IGNORE INTO users (username, password_hash, role) VALUES (?, ?, ?)",
                          ("system", hash_password(secrets.token_urlsafe(32)), "employee"))
             system_id = db().execute("SELECT id FROM users WHERE username = 'system'").fetchone()[0]
-            cursor = db().execute("INSERT INTO products (name, sku, price_cents, stock_qty) VALUES (?, ?, ?, ?)",
+            cursor = db().execute("INSERT INTO products (name, sku, price_cents, stock_qty, inventory_source) VALUES (?, ?, ?, ?, 'manual')",
                                   (name.strip(), sku.strip(), cents, stock_qty))
             db().execute(
                 "INSERT INTO audit_log (product_id, actor_id, action, old_value, new_value) VALUES (?, ?, ?, ?, ?)",
@@ -250,7 +250,8 @@ def init_management(app):
                     error = "Кіру уақытша бұғатталған. 15 минуттан кейін қайталап көріңіз."
                 elif user is None or not verify_password(password, user["password_hash"]):
                     if user is not None:
-                        failures = user["failed_attempts"] + 1
+                        # An expired lock starts a fresh series of attempts.
+                        failures = 1 if user["locked_until"] else user["failed_attempts"] + 1
                         locked_until = int(time.time()) + 900 if failures >= 5 else 0
                         db().execute("UPDATE users SET failed_attempts = ?, locked_until = ? WHERE id = ?",
                                      (failures, locked_until, user["id"]))
@@ -455,7 +456,7 @@ def init_management(app):
                 name, sku, category_name, cents = product_fields(request.form)
                 stock_qty = stock_value(request.form.get("stock_qty", ""))
                 cursor = db().execute(
-                    "INSERT INTO products (name, sku, category_name, price_cents, stock_qty) VALUES (?, ?, ?, ?, ?)",
+                    "INSERT INTO products (name, sku, category_name, price_cents, stock_qty, inventory_source) VALUES (?, ?, ?, ?, ?, 'manual')",
                     (name, sku, category_name, cents, stock_qty),
                 )
                 audit(cursor.lastrowid, "create", None, f"{name}|{sku}|{category_name}|{cents}|{stock_qty}")
@@ -555,8 +556,11 @@ def init_management(app):
             check_csrf()
             try:
                 stock_qty = stock_value(request.form.get("stock_qty", ""))
-                db().execute("UPDATE products SET stock_qty = ? WHERE id = ?", (stock_qty, product_id))
+                old_source = db().execute("SELECT inventory_source FROM products WHERE id=?", (product_id,)).fetchone()[0]
+                db().execute("UPDATE products SET stock_qty = ?, inventory_source = 'manual' WHERE id = ?", (stock_qty, product_id))
                 audit(product_id, "stock_qty", str(product["stock_qty"]), str(stock_qty))
+                if old_source != 'manual':
+                    audit(product_id, "inventory_source", old_source, 'manual')
                 db().commit()
                 return redirect(url_for("management.product_detail", product_id=product_id))
             except ValueError as exc:

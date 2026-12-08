@@ -31,8 +31,8 @@
     rows.push([window.KSMi18n.t('Дата внутри XML'),auto.catalog_source_date||window.KSMi18n.t('не получен')],[window.KSMi18n.t('Позиций в XML'),auto.catalog_offers||0],[window.KSMi18n.t('Часовой пояс проверок'),window.KSMi18n.t('Кызылорда · UTC+5; дата XML показана как в файле')]);
     if(auto.photos) {
       const photo=auto.photos, photoChip=document.getElementById('syncPhotosChip');
-      if(photoChip) {photoChip.textContent=window.KSMi18n.t('Фото')+': '+photo.with_photo+' / '+photo.total;photoChip.className='status-chip '+(photo.last_error?'warn':'');}
-      rows.push([window.KSMi18n.t('Автозагрузка фото'),photo.message],[window.KSMi18n.t('Следующая проверка фото'),date(photo.next_attempt_at)]);
+      if(photoChip) {photoChip.textContent=window.KSMi18n.t('Фото в кеше')+': '+(photo.cached_photos??0)+' / '+photo.total;photoChip.className='status-chip '+(photo.last_error?'warn':'');}
+      rows.push([window.KSMi18n.t('Внешние фото без проверки'),photo.external_photos??0],[window.KSMi18n.t('Автозагрузка фото'),photo.message],[window.KSMi18n.t('Следующая проверка фото'),date(photo.next_attempt_at)]);
     }
     details.replaceChildren(...rows.flatMap(([title,value])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=title;dd.textContent=String(value);return [dt,dd];}));
     const t=window.KSMi18n.t;

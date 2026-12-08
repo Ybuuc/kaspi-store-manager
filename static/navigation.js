@@ -1,4 +1,15 @@
 (() => {
+  const header=document.getElementById('appHeader'), reveal=document.getElementById('revealHeader');
+  if(header&&reveal){
+    function hideHeader(hidden){header.classList.toggle('header-hidden',hidden);header.inert=hidden;reveal.hidden=!hidden;reveal.setAttribute('aria-expanded',String(!hidden));}
+    document.getElementById('collapseHeader').addEventListener('click',()=>{hideHeader(true);reveal.focus({preventScroll:true});});
+    reveal.addEventListener('click',()=>{hideHeader(false);document.getElementById('collapseHeader').focus({preventScroll:true});});
+    let last=scrollY;
+    window.addEventListener('scroll',()=>{const y=scrollY,delta=y-last;if(Math.abs(delta)<12&&y>40)return;
+      if(y<40||delta<0)hideHeader(false);
+      else if(y>160&&!header.contains(document.activeElement)&&!document.body.classList.contains('nav-open'))hideHeader(true);
+      last=y;},{passive:true});
+  }
   const toggle=document.getElementById('menuToggle');
   const panel=document.getElementById('appSidebar');
   const backdrop=document.getElementById('sidebarBackdrop');

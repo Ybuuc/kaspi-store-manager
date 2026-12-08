@@ -21,15 +21,15 @@
 <article class="algatop-card" data-product-id="{{ p.id }}">
   <div class="algatop-header-row">
     <div class="algatop-left">
-      {% if p.image_url and (catalog_scope=='local' or (seller and p.sku==seller.sku)) %}<img src="{{ p.image_url }}" alt="{{ p.name }}" class="algatop-thumb" loading="lazy" decoding="async" width="64" height="64">{% else %}<div class="algatop-thumb algatop-thumb-empty" aria-label="{{ _("Фото отсутствует") }}">{{ _("Нет фото") }}</div>{% endif %}
+      {% if p.image_url and (catalog_scope=='local' or (seller and p.sku==seller.sku)) %}<img src="{{ p.image_url }}" alt="{{ p.name }}" class="algatop-thumb" title="{{ _(photo_status(p)) }}" loading="lazy" decoding="async" width="64" height="64">{% else %}<div class="algatop-thumb algatop-thumb-empty" aria-label="{{ _("Фото отсутствует") }}">{{ _("Нет фото") }}</div>{% endif %}<small class="table-secondary">{{ _(photo_status(p)) }}</small>
       <div class="algatop-main-info"><div class="algatop-title"><a class="linkish" href="{{ url_for('kaspibot.product_detail',product_id=p.id) }}">{{ seller.model if seller else p.name }}</a></div><div class="algatop-subline"><span>SKU: {{ seller.sku if seller and catalog_scope=='xml' else (p.sku or _('не указан')) }}</span>{% if seller and seller.brand %}<span>{{ seller.brand }}</span>{% elif p.category_name %}<span>{{ p.category_name }}</span>{% endif %}</div>{% if p.is_top_speed %}<span class="status-chip">{{ _("Турбо") }}</span>{% endif %}</div>
     </div>
     <div class="algatop-actions"><a href="{{ url_for('kaspibot.product_detail',product_id=p.id) }}">{{ _("Карточка") }}</a><a href="{{ url_for('kaspibot.product_edit',product_id=p.id) }}">{{ _("Изменить") }}</a></div>
   </div>
   {% include 'kaspibot/seller_metrics.html' %}
   <details class="inventory-details"><summary>{{ _("Учёт склада и закупка") }}</summary><dl class="inventory-grid">
-    <div class="inventory-cell"><dt>{{ _("Физический остаток · учёт") }}</dt><dd>{{ _('Не подтверждён') if p.inventory_source=='unknown' else (p.stock_qty ~ _(' шт.')) }}</dd><span class="metric-subline">{{ _("Резерв по учёту:") }} {{ p.reserved_qty }} {{ _("шт.") }}</span></div>
-    <div class="inventory-cell"><dt>{{ _("Доступно по локальному учёту") }}</dt><dd>{% if p.inventory_source=='unknown' %}{{ _("Не подтверждено") }}{% elif p.available_qty < 0 %}{{ _("Требуется сверка") }}{% else %}{{ p.available_qty }} {{ _("шт.") }}{% endif %}</dd></div>
+    <div class="inventory-cell"><dt>{{ _("Физический остаток · учёт") }}</dt><dd>{{ _('Не подтверждён') if p.inventory_source!='manual' else (p.stock_qty ~ _(' шт.')) }}</dd><span class="metric-subline">{{ _("Резерв по учёту:") }} {{ p.reserved_qty }} {{ _("шт.") }}</span></div>
+    <div class="inventory-cell"><dt>{{ _("Доступно по локальному учёту") }}</dt><dd>{% if p.inventory_source!='manual' %}{{ _("Не подтверждено") }}{% elif p.available_qty < 0 %}{{ _("Требуется сверка") }}{% else %}{{ p.available_qty }} {{ _("шт.") }}{% endif %}</dd></div>
     <div class="inventory-cell"><dt>{{ _("В пути · учёт") }}</dt><dd>{{ p.onway_qty }} {{ _("шт.") }}</dd></div>
     <div class="inventory-cell"><dt>{{ _("Закупочная цена · учёт") }}</dt><dd>{% if p.netcost or p.purchase_price %}{{ p.netcost if p.netcost else p.purchase_price }} ₸{% else %}{{ _("Не указана") }}{% endif %}</dd></div>
   </dl>{% if p.current_price %}<p class="inventory-help">{{ _("Цена локальной карточки:") }} {{ '%.2f'|format(p.current_price) }} {{ _("₸. Она хранится отдельно от цены XML.") }}</p>{% endif %}<p class="inventory-help">{{ _("Заявленное количество XML не используется для пересчёта физического склада, закупки, резервов или товаров в пути.") }}</p></details>

@@ -126,6 +126,8 @@ class ArchiveFirstTests(unittest.TestCase):
             job=ParserJob(status='running',active_slot='kaspi',config_json='{}')
             db.session.add(job)
             db.session.commit()
+            db.session.get(Product,19).kaspi_product_id='123456'
+            db.session.commit()
             apply_observation(job.id,dict(kaspi_id='123456',name='Archive tea',url='https://kaspi.kz/shop/p/tea-123456/',our_price=3000,error=None))
             p=db.session.get(Product,19)
             self.assertEqual((p.stock_qty,p.purchase_price,p.current_price),(12,500,3000))

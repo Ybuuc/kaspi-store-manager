@@ -63,14 +63,14 @@ def current_product(sku):
     return latest, products[0]
 
 
-def confirm_hint(sku, code):
+def confirm_hint(sku, code, *, proof_only=False):
     """Hints may come from a cache; only API echoes can authorize this binding."""
     if not isinstance(sku, str) or not sku or not isinstance(code, str) or not re.fullmatch(r'[0-9]{1,20}', code):
         raise IdentityError('invalid_hint')
     latest, product = current_product(sku)
-    if product.image_url:
+    if product.image_url and not proof_only:
         return 'existing_photo'
-    if product.kaspi_product_id and str(product.kaspi_product_id) != code:
+    if product.kaspi_product_id and str(product.kaspi_product_id) != code and not proof_only:
         raise IdentityError('existing_id_conflict')
     if verified_bindings(latest.merchant_id).get(sku) == code:
         return 'already_confirmed'
@@ -99,16 +99,16 @@ def confirm_hint(sku, code):
         fresh_catalog, product = current_product(sku)
         if fresh_catalog.merchant_id != proof['merchant_id']:
             raise IdentityError('merchant_changed')
-        if product.image_url:
+        if product.image_url and not proof_only:
             db.session.rollback()
             return 'existing_photo'
-        if product.kaspi_product_id and str(product.kaspi_product_id) != code:
+        if product.kaspi_product_id and str(product.kaspi_product_id) != code and not proof_only:
             raise IdentityError('existing_id_conflict')
         atomic_write(proof_path(sku), json.dumps(proof, ensure_ascii=False).encode())
         # Old warehouse cards may own this unique ID already. Keep their identity
         # and stock history intact; the exact-SKU proof still authorizes a photo.
         owner = Product.query.filter(Product.kaspi_product_id == code, Product.id != product.id).first()
-        if owner is None:
+        if owner is None and not proof_only:
             product.kaspi_product_id = code
         db.session.commit()
         return 'confirmed'

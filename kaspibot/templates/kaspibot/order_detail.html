@@ -21,10 +21,10 @@
 
   <div style="margin-bottom:18px; display:flex; gap:14px; flex-wrap:wrap;">
     <div style="padding:10px 14px; border-radius:12px; background:#f7f7f9;">
-      State: <b>{{ head.state or "-" }}</b>
+      {{ _("Состояние API") }}: <b>{{ _(head.state or "-") }}</b>
     </div>
     <div style="padding:10px 14px; border-radius:12px; background:#f7f7f9;">
-      Status Text: <b>{{ head.status_text or "-" }}</b>
+      {{ _("Статус API") }}: <b>{{ _(head.status_text or "-") }}</b>
     </div>
   </div>
 
@@ -47,8 +47,8 @@
           <td style="padding:12px;">{{ r.title or "-" }}</td>
           <td style="padding:12px;">{{ r.qty or 0 }}</td>
           <td style="padding:12px;">{{ r.sale_sum or 0 }}</td>
-          <td style="padding:12px;">{{ r.state or "-" }}</td>
-          <td style="padding:12px;">{{ r.status_text or "-" }}</td>
+          <td style="padding:12px;">{{ _(r.state or "-") }}</td>
+          <td style="padding:12px;">{{ _(r.status_text or "-") }}</td>
         </tr>
         {% endfor %}
       </tbody>

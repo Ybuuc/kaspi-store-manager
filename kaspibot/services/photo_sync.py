@@ -96,7 +96,7 @@ def lease():
                     fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
-def confirmed_candidates():
+def confirmed_candidates(include_external=False):
     """An ID set by a name-matching legacy parser alone is never evidence."""
     ids = defaultdict(set)
     witnesses = set()
@@ -124,7 +124,9 @@ def confirmed_candidates():
     result = []
     for offer in SellerCatalogOffer.query.filter_by(import_id=latest.id):
         product = db.session.get(Product, offer.product_id)
-        if not product or product.image_url or product.archived_at or product.sku != offer.sku:
+        if not product or product.archived_at or product.sku != offer.sku:
+            continue
+        if product.image_url and not (include_external and trusted_image(product.image_url)):
             continue
         code = str(product.kaspi_product_id or verified.get(product.sku) or '')
         if ids[product.sku] != {code} or ((product.id, product.sku, code) not in witnesses and verified.get(product.sku) != code):
@@ -132,6 +134,8 @@ def confirmed_candidates():
         result.append(dict(product_id=product.id, sku=product.sku, kaspi_id=code,
                            evidence='exact_seller_sku_in_kaspi_product_api' if verified.get(product.sku) == code else 'exact_seller_sku_in_kaspi_order_api',
                            url=product.kaspi_url if valid_card(product.kaspi_url, code) else 'https://kaspi.kz/shop/p/-'+code+'/'))
+        if product.image_url:
+            result[-1]['previous_image_url'] = product.image_url
     return result
 
 
@@ -419,16 +423,18 @@ def apply_photo(candidate, fetched):
     try:
         db.session.execute(db.text('BEGIN IMMEDIATE'))
         product = db.session.get(Product, candidate['product_id'], populate_existing=True)
-        if not product or product.image_url or product.sku != candidate['sku'] or (product.kaspi_product_id and product.kaspi_product_id != candidate['kaspi_id']):
+        if not product or (product.image_url or None) != candidate.get('previous_image_url') or product.sku != candidate['sku'] or (product.kaspi_product_id and product.kaspi_product_id != candidate['kaspi_id']):
             db.session.rollback()
             return False
-        verified = next((c for c in confirmed_candidates() if c['product_id'] == product.id and c['kaspi_id'] == candidate['kaspi_id']), None)
+        verified = next((c for c in confirmed_candidates(include_external=bool(candidate.get('previous_image_url'))) if c['product_id'] == product.id and c['kaspi_id'] == candidate['kaspi_id']), None)
         if verified is None:
             db.session.rollback()
             return False
         provenance = {k: fetched[k] for k in ('source_url', 'image_url')}
         if fetched.get('page_sha256'):
             provenance['page_sha256'] = fetched['page_sha256']
+        if candidate.get('previous_image_url'):
+            provenance['previous_image_url'] = candidate['previous_image_url']
         provenance.update(sku=product.sku, kaspi_id=candidate['kaspi_id'], sha256=digest,
                           fetched_at=datetime.now(timezone.utc).isoformat(), evidence=verified['evidence'])
         atomic_write(private()/'photo-provenance'/(str(product.id)+'-'+digest+'.json'), json.dumps(provenance, ensure_ascii=False).encode())
@@ -440,14 +446,14 @@ def apply_photo(candidate, fetched):
         raise
 
 
-def run_once(limit=2, skus=None):
+def run_once(limit=2, skus=None, include_external=False):
     with lease() as acquired:
         if not acquired:
             return dict(state='running', loaded=0)
-        return _run_owned(limit, skus)
+        return _run_owned(limit, skus, include_external=include_external)
 
 
-def _run_owned(limit=2, skus=None, pacing_seconds=60, session=None):
+def _run_owned(limit=2, skus=None, pacing_seconds=60, session=None, include_external=False):
     """One pass for a caller already holding lease(); never bypasses deadlines."""
     pacing_seconds = max(10, min(60, int(pacing_seconds)))
     state = load_state()
@@ -468,7 +474,7 @@ def _run_owned(limit=2, skus=None, pacing_seconds=60, session=None):
         save_state(state)
     if state.get('next_attempt', 0) > now:
         return public_status(state)
-    candidates = confirmed_candidates()
+    candidates = confirmed_candidates(include_external=include_external)
     state['eligible'] = len(candidates)
     items = state.setdefault('items', {})
     priority = state.get('priority', [])
@@ -526,16 +532,19 @@ def _run_owned(limit=2, skus=None, pacing_seconds=60, session=None):
 def public_status(state=None):
     state = state if state is not None else load_state()
     latest = SellerCatalogImport.query.order_by(SellerCatalogImport.source_date.desc(), SellerCatalogImport.id.desc()).first()
-    total, with_photo = 0, 0
+    total, with_photo, cached, external = 0, 0, 0, 0
     if latest:
-        rows = db.session.query(Product.image_url).join(SellerCatalogOffer, (Product.id == SellerCatalogOffer.product_id) & (Product.sku == SellerCatalogOffer.sku)).filter(SellerCatalogOffer.import_id == latest.id).all()
-        total, with_photo = len(rows), sum(bool(row[0]) for row in rows)
+        rows = db.session.query(Product).join(SellerCatalogOffer, (Product.id == SellerCatalogOffer.product_id) & (Product.sku == SellerCatalogOffer.sku)).filter(SellerCatalogOffer.import_id == latest.id).all()
+        from kaspibot.services.product_photos import photo_status
+        total, with_photo = len(rows), sum(bool(row.image_url) for row in rows)
+        cached = sum(photo_status(row) == 'Фото в локальном кеше' for row in rows)
+        external = sum(bool(row.image_url) and not row.image_url.startswith('/products/') for row in rows)
     messages = {'network_error': 'Часть фото не загрузилась из-за сети. Повтор по расписанию.',
                 'access_blocked': 'Kaspi ограничил доступ к публичным карточкам. Проверка фото отложена.',
                 'rate_limited': 'Kaspi ограничил частоту запросов фото. Проверка отложена.',
                 'storage_error': 'Не удалось сохранить фото. Проверка отложена.'}
     from kaspibot.i18n import translate as t
-    return dict(state=state.get('state', 'waiting'), total=total, with_photo=with_photo,
+    return dict(state=state.get('state', 'waiting'), total=total, with_photo=with_photo, cached_photos=cached, external_photos=external,
                 eligible=state.get('eligible'), loaded=state.get('loaded', 0), attempted=state.get('attempted', 0),
                 errors=state.get('errors', 0), last_error=state.get('last_error'),
                 next_attempt_at=datetime.fromtimestamp(state['next_attempt'], timezone.utc).isoformat() if state.get('next_attempt') else None,
@@ -550,7 +559,7 @@ def start(app, stop_event):
         while not stop_event.is_set():
             with app.app_context():
                 try:
-                    run_once()
+                    run_once(include_external=True)
                 except Exception:
                     db.session.rollback()
                     app.logger.warning('photo_autoload_failed')

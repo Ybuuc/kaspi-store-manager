@@ -10,6 +10,7 @@
 
 <a href="{{ url_for('kaspibot.products') }}">{{ _("← Склад") }}</a>
 
+{% if parser_paused %}<p class="alert alert-warning">{{ _('Сохранена пауза Kaspi. Запуск будет доступен после её завершения.') }}</p>{% endif %}
 <form method="post" class="mt-3 mb-4"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input
     type="hidden"
@@ -35,51 +36,51 @@
 
     <div class="col-md-3">
       <label for="seller" class="form-label">
-        {{ _("Точное имя продавца") }}
+        {{ _("Название магазина (справочно)") }}
       </label>
 
       <input
         id="seller"
         name="seller"
         class="form-control"
-        required
         value="{{ config.seller }}"
       >
     </div>
 
     <div class="col-md-3">
       <label for="city" class="form-label">
-        {{ _("Код города Kaspi (необязательно)") }}
+        {{ _("Код города Kaspi") }}
       </label>
 
       <input
         id="city"
         name="city"
         class="form-control"
-        pattern="[0-9]*"
+        required
+        pattern="[0-9]+"
         value="{{ config.city }}"
       >
     </div>
 
     <div class="col-md-3">
       <label for="pages" class="form-label">
-        {{ _("Лимит страниц каталога") }}
+        {{ _("Лимит товаров") }}
       </label>
 
       <input
         id="pages"
         type="number"
-        name="max_pages"
+        name="max_products"
         class="form-control"
         min="1"
-        max="100"
-        value="{{ config.max_pages }}"
+        max="500"
+        value="{{ config.max_products }}"
       >
     </div>
   </div>
 
   <p class="muted mt-2">
-    {{ _("Без кода города используется город, выбранный сайтом. Цены и доступность зависят от города; список продавцов может быть неполным.") }}
+    {{ _("Проверяются товары XML с подтверждённым Kaspi ID. Продавец определяется по ID магазина; имя — справочное. Цены относятся к выбранному городу, видимые предложения могут быть неполными.") }}
   </p>
 
   <label class="d-block my-3">
@@ -111,7 +112,7 @@
   <button
     type="submit"
     class="btn btn-primary"
-    {% if active %}disabled{% endif %}
+    {% if active or parser_paused %}disabled{% endif %}
   >
     {{ _("Запустить парсер") }}
   </button>
@@ -139,12 +140,15 @@
   <div class="alert alert-info">
     <b>
       {{ _("Проверка №") }}{{ job.id }} —
-      {{ statuses.get(job.status, job.status) }}
+      {{ _(statuses.get(job.status, job.status)) }}
     </b>
 
     <br>
 
-    {{ job.message }}
+    {{ parser_message(job.message) }}
+    {% if job_scope.source == 'catalog' %}
+      <p>{{ _('В этой проверке:') }} {{ job_scope.targets|length }} · {{ _('Товары с подтверждённым ID:') }} {{ job_scope.available_total }} · {{ _('Без подтверждённой привязки:') }} {{ job_scope.skipped_unverified }} · {{ _('Город:') }} {{ job_scope.city }}</p>
+    {% endif %}
 
     <br>
 
@@ -227,7 +231,7 @@
             <td>
               {% if d.error %}
                 <span class="text-danger">
-                  {{ d.error }}
+                  {{ parser_message(d.error) }}
                 </span>
               {% else %}
 
@@ -248,11 +252,12 @@
                   'keep': 'Оставить'
                 } %}
 
-                {{ reasons.get(
+                {{ _(reasons.get(
                   pricing.get('reason'),
                   actions.get(pricing.get('action'), '—')
-                ) }}
+                )) }}
 
+              {% endif %}
                 <details>
                   <summary>
                     {{ _("Предложения (") }}{{ d.competitors|length }})
@@ -266,7 +271,6 @@
                   {% endfor %}
                 </details>
 
-              {% endif %}
             </td>
           </tr>
 

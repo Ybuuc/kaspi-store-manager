@@ -61,6 +61,8 @@ def register(app):
             raise click.ClickException(str(exc)) from None
         click.echo(json.dumps(result, ensure_ascii=False, indent=2))
 
+    from kaspibot.services.product_photos import photo_status
+    app.context_processor(lambda:dict(photo_status=photo_status))
     app.register_blueprint(bp)
 
 
